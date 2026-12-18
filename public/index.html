@@ -237,6 +237,11 @@ footer{color:#85939d}
 .mode-select-grid,.mode-option{visibility:visible!important;opacity:1!important;pointer-events:auto!important}
 .country-card.show{display:block!important;visibility:visible!important}
 #map{display:block!important;min-height:380px}
+
+/* Always show a usable country selector even if map tiles or GeoJSON fail */
+#countryChoices{display:flex!important;min-height:54px;align-items:center}
+#countryChoices:empty::before{content:"Loading country choices…";color:#60748b;font-size:13px}
+#map{min-height:420px}
 </style>
 </head>
 <body>
@@ -274,7 +279,18 @@ window.atlasChooseMode=function(mode){
 };
 </script>
 
-<section class="panel" id="mapPanel" aria-hidden="false"><div class="maptop"><div><b>Where shall we go?</b><br><span>First choose your game mode above, then select a glowing country.</span></div><span id="destinationCount">🌐 10 places to discover</span></div><div class="mapintro"><strong>STEP 2 · PICK YOUR DESTINATION</strong><span id="destinationHint">10 glowing regions · tap any highlighted country</span></div><div id="countryChoices" class="country-choices" aria-label="Available countries"></div><div id="map" role="application" aria-label="Interactive world map"></div><div class="legend"><span><i class="dot"></i> Ready to explore</span><span>🟢 Completed country</span><span>Tap a highlighted country to play</span></div></section>
+<section class="panel" id="mapPanel" aria-hidden="false"><div class="maptop"><div><b>Where shall we go?</b><br><span>First choose your game mode above, then select a glowing country.</span></div><span id="destinationCount">🌐 10 places to discover</span></div><div class="mapintro"><strong>STEP 2 · PICK YOUR DESTINATION</strong><span id="destinationHint">10 glowing regions · tap any highlighted country</span></div><div id="countryChoices" class="country-choices" aria-label="Available countries">
+<button type="button" class="country-choice" onclick="startCountry('Belgium')">🇧🇪 Belgium</button>
+<button type="button" class="country-choice" onclick="startCountry('France')">🇫🇷 France</button>
+<button type="button" class="country-choice" onclick="startCountry('Japan')">🇯🇵 Japan</button>
+<button type="button" class="country-choice" onclick="startCountry('Brazil')">🇧🇷 Brazil</button>
+<button type="button" class="country-choice" onclick="startCountry('Egypt')">🇪🇬 Egypt</button>
+<button type="button" class="country-choice" onclick="startCountry('Canada')">🇨🇦 Canada</button>
+<button type="button" class="country-choice" onclick="startCountry('Australia')">🇦🇺 Australia</button>
+<button type="button" class="country-choice" onclick="startCountry('India')">🇮🇳 India</button>
+<button type="button" class="country-choice" onclick="startCountry('Norway')">🇳🇴 Norway</button>
+<button type="button" class="country-choice" onclick="startCountry('Kenya')">🇰🇪 Kenya</button>
+</div><div id="map" role="application" aria-label="Interactive world map"></div><div class="legend"><span><i class="dot"></i> Ready to explore</span><span>🟢 Completed country</span><span>Tap a highlighted country to play</span></div></section>
 <section class="country-card" id="quiz">
  <div class="country-head"><div class="flag" id="flag"></div><div><h2 id="countryName"></h2><p id="countrySub">4 questions</p></div></div>
  <div class="progressline"><span>YOUR JOURNEY</span><span id="progressText">QUESTION 1 / 4</span></div><div class="progress"><div id="progressBar"></div></div>
