@@ -572,6 +572,11 @@ function begin(){
   {type:'photo',meta:'📸 VISUAL MYSTERY · PHOTO CLUE',q:photo.q,a:photo.a,c:photo.correct,why:photo.why,tags:photo.tags},
   {type:'estimate',meta:'📏 CLOSEST WINS · ESTIMATION',q:estimate?estimate.q:'How many provinces, regions or states does '+current+' have?',unit:estimate?estimate.unit:'regions',answer:estimate?estimate.answer:1,why:estimate?estimate.explain:'Check the current administrative divisions of '+current+'.'}
  ];
+ rounds=rounds.map(r=>{
+  if(!r.a||!Number.isInteger(r.c))return r;
+  const order=shuffle(r.a.map((_,i)=>i));
+  return {...r,a:order.map(i=>r.a[i]),c:order.indexOf(r.c)};
+ });
  index=0;mixScore=0;render();
 }
 function render(){
