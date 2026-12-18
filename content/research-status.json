@@ -14,10 +14,12 @@
     "countriesInScope": 195,
     "countriesWithAtLeastOneWorkbookBenchmarkQuestion": 34,
     "workbookBenchmarkQuestions": 42,
-    "questionsApprovedAfterLivePlaytest": 0,
+    "pilotCountriesWithCandidateBanks": 12,
     "candidatePilotBankQuestions": 96,
+    "questionsPassingAutomatedDesktopMechanicsTests": 96,
+    "questionsApprovedForReleaseAfterEditorialFactAudit": 0,
     "targetQuestions": 2340,
-    "remainingToTargetAfterApproval": 2340
+    "remainingToTargetAfterEditorialApproval": 2340
   },
   "countries": [
     {
@@ -1196,6 +1198,25 @@
     "A question is approved only after individual answer verification, four plausible choices, exactly one defensible answer, explanatory feedback, a direct English source, and duplicate-fact review.",
     "All 195 countries remain in scope throughout the project; work may be delivered in batches but the scope must never shrink.",
     "Do not count draft rows toward approved coverage.",
-    "The workbook's 42 'Written · source reviewed' entries are a quality benchmark, not automatically accepted production approvals. In-game inclusion and browser playtesting are separate gates."
-  ]
+    "The workbook's 42 'Written · source reviewed' entries are a quality benchmark, not automatically accepted production approvals. In-game inclusion and browser playtesting are separate gates.",
+    "Passing browser mechanics tests does not by itself approve factual content. Each question still needs editorial fact/source review before the approved count increases."
+  ],
+  "lastDesktopTest": {
+    "commit": "4995635f0835c873fc7c95a085aa1d181d879d5a",
+    "workflow": "https://github.com/nick0moons1-collab/atlasplay-game/actions/runs/50337917721",
+    "result": "passed",
+    "coverage": [
+      "195-country roster present",
+      "Ghana two four-question rounds",
+      "Dominica two four-question rounds",
+      "four options and answer-required flow",
+      "feedback and correct-answer highlighting",
+      "score screen",
+      "fresh ten-country map",
+      "Canada Party Mode Great Lakes 4 versus 5",
+      "Player 1 receives 10–0",
+      "Party Next round advances to round 2",
+      "no uncaught browser errors"
+    ]
+  }
 }
