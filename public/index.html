@@ -169,19 +169,15 @@ button.primary:hover{filter:brightness(1.05)}
 @media(max-width:720px){.atlas-hero{min-height:0;padding:24px;gap:0}.hero-art{width:120px;height:130px;flex-basis:120px}.hero-globe{font-size:75px}.globe-orbit{width:120px;height:50px}.orbit-two{width:135px;height:65px}.atlas-hero p{font-size:12px}.atlas-hero h1{font-size:30px}}
 @media(max-width:560px){.atlas-hero{padding:21px 18px;border-radius:20px}.hero-art{width:82px;height:100px;flex-basis:82px}.hero-globe{font-size:57px}.globe-orbit{width:95px;height:38px}.orbit-two{width:105px;height:45px}.hero-float{font-size:15px}.hero-eyebrow{font-size:8px}.atlas-hero h1{font-size:27px}.atlas-hero p{font-size:11px}.stats{display:grid;grid-template-columns:repeat(3,1fr)}.stat{min-width:0;padding:8px}.stat b{font-size:16px}.stat small{font-size:8px}#map{height:380px}}
 
+
+/* User preference: remove decorative landing hero; start directly with play */
+.atlas-hero,.hero-copy-main,.hero-art{display:none!important}
+main{margin-top:20px}
 </style>
 </head>
 <body>
 <header><div class="brand">🌍 Atlas<span>Play</span></div><div class="tag">2027 EDITION  •  EXPLORE / REPLAY / DISCOVER</div></header>
 <main>
-<section class="atlas-hero">
- <div class="hero-copy-main">
-  <span class="hero-eyebrow">A LITTLE MORE WORLD IN EVERY GAME</span>
-  <h1>Unlock the world.<br><em>One country at a time.</em></h1>
-  <p>Discover places, languages, surprising facts and culture. Choose how to play, pick a country and let the adventure begin.</p>
- </div>
- <div class="hero-art" aria-hidden="true"><div class="globe-orbit orbit-one"></div><div class="globe-orbit orbit-two"></div><div class="hero-globe">🌍</div><span class="hero-float f1">✦</span><span class="hero-float f2">✈</span><span class="hero-float f3">📍</span></div>
-</section>
 <div class="stats"><div class="stat"><b id="played">0 / 30</b><small>Countries explored</small></div><div class="stat"><b id="score">0</b><small>Total points</small></div><div class="stat"><b>25+</b><small>Adult challenge</small></div></div>
 
 <section class="mode-select-panel" aria-labelledby="modeHeading">
