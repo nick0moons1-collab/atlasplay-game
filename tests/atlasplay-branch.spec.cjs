@@ -10,17 +10,17 @@ const OUT='test-results'; fs.mkdirSync(OUT,{recursive:true});
  try{
   await page.goto(process.env.ATLASPLAY_BASE||'http://127.0.0.1:4173/',{waitUntil:'domcontentloaded'});
   await page.waitForTimeout(1500);
-  await page.locator('.mode-option[data-mode="knowledge"]').click();
-  await page.waitForFunction(()=>window.atlasLeafletMap||document.getElementById('mapFallback')?.offsetParent!==null,{timeout:25000});
-  const pilot=await page.evaluate(()=>({names:[...window.atlasPilotCountries],counts:Object.fromEntries([...window.atlasPilotCountries].map(n=>[n,countries[n].qs.length])),types:Object.fromEntries([...window.atlasPilotCountries].map(n=>[n,[...new Set(countries[n].qs.map(q=>q[0]))]]))}));
+  await page.locator('#knowledgeModeBtn').click();
+  await page.waitForFunction(()=>typeof countries==='object'&&typeof atlasPilotCountries!=='undefined',{timeout:25000});
+  const pilot=await page.evaluate(()=>({names:[...atlasPilotCountries],counts:Object.fromEntries([...window.atlasPilotCountries].map(n=>[n,countries[n].qs.length])),types:Object.fromEntries([...window.atlasPilotCountries].map(n=>[n,[...new Set(countries[n].qs.map(q=>q[0]))]]))}));
   check('80 pilot questions / ten countries',pilot.names.length===10&&Object.values(pilot.counts).every(n=>n===8),JSON.stringify(pilot));
   check('Four types per pilot country',Object.values(pilot.types).every(a=>a.length===4),JSON.stringify(pilot.types));
   const runSolo=async country=>{
-   await page.evaluate(n=>startCountry(n),country);
+   await page.evaluate(n=>{selectedMode='knowledge';window.atlasSelectedMode='knowledge';chosen.add(n);startCountry(n);},country);
    await page.locator('#questionArea').waitFor({state:'visible'});
    const prompts=[];
    for(let q=1;q<=4;q++){
-    const opts=page.locator('#answers .answer');
+    const opts=page.locator('#answers button.answer');
     check(country+' Q'+q+' exactly four options',await opts.count()===4,String(await opts.count()));
     prompts.push(await page.locator('#qmeta').innerText());
     const next=page.locator('#nextBtn');
