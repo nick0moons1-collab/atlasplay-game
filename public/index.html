@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AtlasPlay — Explore the world</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
+:root{--bg:#07111f;--panel:#101e31;--panel2:#14253b;--ink:#eff6ff;--muted:#9bb0c9;--line:#263c57;--cyan:#62e7df;--violet:#9b8cff;--lime:#c8f36b;--gold:#ffd47a;--shadow:0 24px 70px #0008}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:15px/1.5 'DM Sans',system-ui,sans-serif;background:radial-gradient(ellipse at 12% -10%,#214d68 0,transparent 36%),radial-gradient(ellipse at 92% 20%,#382d69 0,transparent 31%),linear-gradient(145deg,#07111f,#0a1728 60%,#0b1c2a);min-height:100vh}
+header{padding:16px clamp(16px,5vw,68px);display:flex;justify-content:space-between;align-items:center;gap:12px;background:#07111fd9;border-bottom:1px solid #ffffff12;backdrop-filter:blur(18px);position:sticky;top:0;z-index:500}
+.brand{font:700 25px 'Space Grotesk';letter-spacing:-1px}.brand span{color:var(--cyan)}.brand:before{content:'✦';color:var(--lime);font-size:16px;margin-right:9px}
+.tag{font-size:10px;font-weight:800;letter-spacing:1.4px;border:1px solid #ffffff26;border-radius:30px;padding:7px 12px;color:#c9d8eb;background:#ffffff08}
+main{max-width:1280px;margin:26px auto;padding:0 18px}
+.intro{display:none}.hero-copy,.hero-side{display:none}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 15px}.stat{background:#ffffff0b;border:1px solid #ffffff18;border-radius:16px;padding:10px 15px;min-width:118px;backdrop-filter:blur(12px)}.stat b{display:block;font:700 21px 'Space Grotesk';color:var(--cyan)}.stat small{color:var(--muted);font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase}
+.panel,.country-card{background:linear-gradient(145deg,#12243aee,#0c1a2bee);border:1px solid #ffffff1a;border-radius:25px;overflow:hidden;box-shadow:var(--shadow)}
+.maptop{padding:18px 22px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;border-bottom:1px solid #dfe7ef;background:#fff;color:#1b2b40}.maptop b{font:700 19px 'Space Grotesk'}.maptop span{color:#60748b;font-size:12px}.maptop>div>span{display:inline-block;margin-top:3px}
+.mapintro{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 22px;background:#fff}.mapintro strong{font:700 12px 'Space Grotesk';color:#233b56}.mapintro span{font-size:11px;color:#687d92}
+#map{height:570px;width:100%;background:#dce8f1;border-radius:0 0 18px 18px}
+.legend{padding:13px 22px;color:#63788d;font-size:11px;display:flex;gap:18px;flex-wrap:wrap;background:#fff;border-top:1px solid #e3eaf1}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;background:var(--lime);box-shadow:0 0 0 4px #c8f36b24}
+.country-card{display:none;margin-top:18px;padding:22px}.country-card.show{display:block;animation:rise .35s ease}@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.country-head{display:flex;align-items:center;gap:13px;margin-bottom:12px}.flag{font-size:42px;filter:drop-shadow(0 5px 12px #0008)}.country-head h2{margin:0;font:700 25px 'Space Grotesk'}.country-head p{margin:3px 0;color:var(--muted);font-size:12px}
+.progressline{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;font-weight:700}.progress{height:7px;background:#ffffff14;border-radius:20px;overflow:hidden;margin:8px 0 19px}.progress>div{height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--violet),var(--lime));border-radius:20px;transition:width .35s}
+.quizgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(180px,.7fr);gap:20px;align-items:stretch}
+.qmeta{color:var(--cyan);font-size:10px;font-weight:800;letter-spacing:1.5px;margin-bottom:9px;text-transform:uppercase}.question{font:700 clamp(20px,3vw,28px)/1.22 'Space Grotesk';margin:0 0 18px;max-width:850px}
+.answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.answer{border:1px solid #ffffff1b;background:#ffffff08;padding:14px 15px;text-align:left;border-radius:14px;font:600 13px 'DM Sans';cursor:pointer;transition:transform .16s,border .16s,background .16s;color:var(--ink);min-height:58px}.answer:hover{border-color:#62e7df99;background:#62e7df12;transform:translateY(-2px)}.answer:disabled{cursor:default;transform:none;opacity:.86}.answer.correct{border-color:#8ce7aa;background:#8ce7aa19;color:#c5f8d4}.answer.wrong{border-color:#ff8c9b;background:#ff8c9b18;color:#ffc6cd}
+.feedback{min-height:42px;margin:12px 0 7px;color:#c0d0e4;font-size:13px}.row-actions{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+button.primary{background:linear-gradient(110deg,#3ed5ce,#8c8cff);color:#071522;border:0;border-radius:13px;padding:12px 20px;font:800 13px 'DM Sans';cursor:pointer;box-shadow:0 8px 25px #4bded533;transition:transform .15s,filter .15s}button.primary:hover{transform:translateY(-2px);filter:brightness(1.08)}button.primary:disabled{opacity:.35;cursor:not-allowed;box-shadow:none}
+.pointsLabel{font-size:11px;color:var(--muted)}
+.question-art{min-height:230px;border:1px solid #ffffff20;border-radius:20px;overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 30% 25%,#8d8bff66,transparent 36%),radial-gradient(circle at 80% 75%,#53e4d866,transparent 35%),linear-gradient(145deg,#1d3b59,#171b3b)}
+.question-art:before,.question-art:after{content:'';position:absolute;border:1px solid #ffffff24;border-radius:50%;width:190px;height:190px;transform:rotate(-25deg)}.question-art:after{width:135px;height:135px;border-style:dashed;transform:rotate(25deg)}
+.art-emoji{font-size:86px;filter:drop-shadow(0 14px 18px #0008);z-index:1;animation:floaty 4s ease-in-out infinite}.art-caption{position:absolute;bottom:13px;left:15px;right:15px;text-align:center;color:#e0e9fa;font-size:10px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;z-index:2}@keyframes floaty{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-9px) rotate(4deg)}}
+.result{text-align:center;padding:30px 10px}.result .big{font-size:58px}.result h2{font:700 30px 'Space Grotesk';margin:4px}.result p{color:var(--muted)}
+.note{font-size:10px;color:#7890aa;margin:14px 3px}footer{text-align:center;padding:25px;color:#7890aa;font-size:10px}
+.leaflet-container{font-family:'DM Sans',sans-serif;background:#dce8f1!important}.leaflet-control-attribution{background:#ffffffd9!important;color:#526477!important}.leaflet-control-attribution a{color:#315d91!important}.leaflet-tooltip{font-weight:800;border:1px solid #ffffff!important;border-radius:9px!important;box-shadow:0 5px 18px #253c542b!important;padding:7px 10px!important;background:#fff!important;color:#172a40!important}
+.country-pulse{filter:drop-shadow(0 0 7px #c8f36b)}
+
+.country-choices{display:flex;flex-wrap:wrap;gap:8px;padding:12px 0 2px}
+.country-choice{border:1px solid #36516f;background:#172b42;color:#eaf3ff;border-radius:999px;padding:8px 12px;font:700 12px 'DM Sans',sans-serif;cursor:pointer;transition:background .15s,border-color .15s,transform .15s}
+.country-choice:hover{background:#24415f;border-color:#62e7df;transform:translateY(-1px)}
+.country-choice:focus-visible{outline:2px solid #62e7df;outline-offset:2px}
+.country-choice:disabled{opacity:.45;cursor:default}
+@media(max-width:760px){#map{height:460px}.quizgrid{grid-template-columns:1fr}.question-art{min-height:145px;order:-1}.art-emoji{font-size:64px}.answers{grid-template-columns:1fr}}
+@media(max-width:560px){main{margin:16px auto;padding:0 10px}#map{height:390px}.maptop{padding:15px}.country-card{padding:15px}.brand{font-size:22px}.question-art{min-height:125px}}
+ .mode-picker{padding:22px;border:1px solid rgba(255,255,255,.16);border-radius:20px;margin:16px 0;background:rgba(20,40,65,.95)}
+ .mode-picker h2{margin-top:0}.mode-picker label{display:block;margin:12px 0}
+ .mode-picker input{display:block;width:100%;box-sizing:border-box;padding:12px;border-radius:10px;margin-top:6px;font-size:16px}
+ .mode-picker button{margin:8px 8px 8px 0}
+
+#partyArea{background:linear-gradient(145deg,#102d45,#17233b 65%,#24385a);border:2px solid #52d6ca;box-shadow:0 12px 32px rgba(0,0,0,.28);padding:clamp(18px,4vw,30px)}
+#partyArea #partyQuestion{font-size:clamp(23px,5vw,34px);line-height:1.2;font-weight:850;margin:14px 0}
+#partyTurn{display:block;font-size:19px;color:#72e5dc;font-weight:800;margin:16px 0}
+#partyGuess{font-size:24px;font-weight:800;min-height:54px}
+.party-reveal{margin-top:20px;padding:20px;border-radius:18px;background:#f5f8fc;color:#14243a;border:3px solid #d5e0ed}
+.party-reveal .reveal-title{font-size:13px;font-weight:900;letter-spacing:1.5px;color:#52657b}
+.party-reveal .correct-answer{font-size:clamp(28px,6vw,42px);font-weight:950;color:#087e68;margin:6px 0 16px}
+.party-player-results{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.party-player-card{padding:14px;border-radius:14px;background:#e8eef6;border:2px solid #d1dce9}
+.party-player-card.round-winner{background:#d9f8e9;border-color:#0a9c67}
+.party-player-card.round-loser{background:#ffebeb;border-color:#e35b65}
+.party-player-card .player-name{font-weight:900;font-size:16px}
+.party-player-card .player-guess{font-size:24px;font-weight:900;margin:6px 0}
+.party-player-card .player-distance{font-size:13px;color:#43556a}
+.party-verdict{font-size:22px;font-weight:950;margin-top:16px;padding:13px;border-radius:12px;background:#102d45;color:#fff;text-align:center}
+.party-scoreline{font-size:16px;font-weight:850;margin-top:10px;text-align:center;color:#14243a}
+.party-explanation{font-size:14px;line-height:1.5;color:#354b61;margin-top:12px}
+#partyFeedback{margin-top:12px}
+@media(max-width:420px){.party-player-results{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="brand">🌍 Atlas<span>Play</span></div><div class="tag">2027 EDITION  •  EXPLORE / REPLAY / DISCOVER</div></header>
+<main>
+<div class="stats"><div class="stat"><b id="played">0 / 30</b><small>Countries explored</small></div><div class="stat"><b id="score">0</b><small>Total points</small></div><div class="stat"><b>25+</b><small>Adult challenge</small></div></div>
+<section class="panel" id="mapPanel"><div class="maptop"><div><b>Where shall we go?</b><br><span>Choose any glowing country on the map. Your game begins there.</span></div><span id="destinationCount">🌐 10 places to discover</span></div><div class="mapintro"><strong>✦ PICK YOUR NEXT DESTINATION</strong><span id="destinationHint">10 glowing regions · tap any highlighted country</span></div><div id="countryChoices" class="country-choices" aria-label="Available countries"></div><div id="map" role="application" aria-label="Interactive world map"></div><div class="legend"><span><i class="dot"></i> Ready to explore</span><span>🟢 Completed country</span><span>Tap a highlighted country to play</span></div></section>
+<section class="country-card" id="quiz">
+ <div class="country-head"><div class="flag" id="flag"></div><div><h2 id="countryName"></h2><p id="countrySub">4 questions</p></div></div>
+ <div class="progressline"><span>YOUR JOURNEY</span><span id="progressText">QUESTION 1 / 4</span></div><div class="progress"><div id="progressBar"></div></div>
+ <div id="modePicker" class="mode-picker">
+  <h2>Choose your game mode</h2><p>Choose before the first question. Every question is about the country you selected.</p>
+  <button type="button" class="primary" id="knowledgeModeBtn">🧠 Knowledge quiz · Multiple choice</button>
+  <button type="button" class="primary" id="partyModeBtn">🎉 Party guessing · Closest answer wins</button>
+ </div>
+ <div id="partySetup" class="mode-picker" hidden>
+  <h2>Who's playing?</h2><p>Pass the device between two players.</p>
+  <label>Player 1 <input id="player1Name" value="Player 1" maxlength="18"></label>
+  <label>Player 2 <input id="player2Name" value="Player 2" maxlength="18"></label>
+  <button type="button" class="primary" id="startPartyBtn">Start challenge →</button>
+ </div>
+ <div id="partyArea" class="mode-picker" hidden>
+  <div class="qmeta" id="partyRound"></div><h2 id="partyQuestion"></h2><p id="partyUnit"></p>
+  <strong id="partyTurn"></strong>
+  <label>Your estimate <input id="partyGuess" type="number" inputmode="decimal"></label>
+  <button type="button" class="primary" id="submitGuessBtn">Lock in guess</button>
+  <p id="partyFeedback" aria-live="polite"></p>
+  <button type="button" class="primary" id="nextPartyBtn" hidden>Next round →</button>
+ </div>
+ <div id="questionArea">
+  <div class="quizgrid">
+   <div class="quizcopy">
+    <div class="qmeta" id="qmeta"></div><p class="question" id="question"></p>
+    <div class="answers" id="answers"></div><div class="feedback" id="feedback" aria-live="polite"></div>
+    <div class="row-actions"><span class="pointsLabel" id="pointsLabel">✦ 10 points for a correct answer</span><button type="button" class="primary" id="nextBtn">Next question →</button></div>
+   </div>
+   <div class="question-art" id="questionArt"><div class="art-emoji" id="artEmoji">🌍</div><div class="art-caption" id="artCaption">A world of discoveries</div></div>
+  </div>
+ </div>
+ <div class="result" id="result" hidden><div class="big">🏆</div><h2>Country completed!</h2><p id="resultText"></p><button type="button" class="primary" id="replayBtn">↻ Replay this country</button> <button type="button" class="primary" id="backBtn">Back to the world map</button></div>
+</section>
+<p class="note">Prototype note: the map and basemap load from public online services (Leaflet, OpenStreetMap and a public GeoJSON dataset). This demo requires an internet connection. Population questions use rounded, approximate figures rather than live statistics.</p>
+</main>
+<footer>AtlasPlay · A free, no-login geography game · Open-source prototype</footer>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const countries = {
+"Belgium":{flag:"🇧🇪",capital:"Brussels",qs:[
+["Language","Which three languages are official in Belgium?",["Dutch, French and German","Dutch, English and French","French, German and Italian","Dutch, Spanish and German"],0,"Belgium has three official languages."],
+["Currency","Which currency is used in Belgium?",["Pound sterling","Euro","Swiss franc","Krone"],1,"Belgium is a member of the euro area."],
+["River","Which river flows through Liège?",["Thames","Meuse","Danube","Seine"],1,"The Meuse (Maas) flows through Liège."],
+["Nature","What is the famous blue flower often associated with the Ardennes woodlands?",["Bluebell","Sunflower","Tulip","Lavender"],0,"Bluebells carpet some Belgian woodlands in spring."],
+["History","In which year did Belgium become independent?",["1789","1815","1830","1918"],2,"Belgium declared independence in 1830."],
+["Food","Which Belgian food is traditionally served with mayonnaise?",["Fish and chips","Fries","Paella","Gnocchi"],1,"Belgian fries are famously served with a range of sauces."],
+["Geography","What is the highest point in Belgium?",["Signal de Botrange","Mount Blanc","Baraque Michel","Lion's Mound"],0,"Signal de Botrange reaches about 694 metres."],
+["Population","About how many people live in Belgium?",["1 million","5 million","12 million","40 million"],2,"Belgium has roughly 11.8 million residents; the exact figure changes."]]},
+"France":{flag:"🇫🇷",capital:"Paris",qs:[
+["Language","What is the official language of France?",["Italian","French","German","Portuguese"],1,"French is the official language."],
+["Currency","What currency is used in mainland France?",["Euro","Franc","Pound","Lira"],0,"Mainland France uses the euro."],
+["Mountain","Which mountain range forms much of the border between France and Spain?",["Alps","Pyrenees","Carpathians","Apennines"],1,"The Pyrenees separate France and Spain."],
+["River","Which river flows through Paris?",["Rhine","Loire","Seine","Rhône"],2,"The Seine runs through the heart of Paris."],
+["History","What was stormed on 14 July 1789?",["The Bastille","The Palace of Versailles","The Louvre","Notre-Dame"],0,"The storming of the Bastille became a symbol of the French Revolution."],
+["Flower","Which flower is strongly associated with Provence and its purple fields?",["Daffodil","Lavender","Orchid","Poppy"],1,"Lavender is a famous sight in Provence."],
+["Food","Which pastry is crescent-shaped and famous in France?",["Croissant","Cannoli","Pretzel","Éclair"],0,"The croissant is a classic French pastry."],
+["Geography","What is the highest mountain in the Alps and on the France–Italy border?",["Mont Blanc","Matterhorn","Ben Nevis","Etna"],0,"Mont Blanc is the highest peak in the Alps."]]},
+"Japan":{flag:"🇯🇵",capital:"Tokyo",qs:[
+["Language","Which language is primarily spoken in Japan?",["Korean","Japanese","Mandarin","Thai"],1,"Japanese is the country's main language."],
+["Currency","What is Japan's currency?",["Yuan","Won","Yen","Baht"],2,"The Japanese yen is abbreviated JPY."],
+["Mountain","What is Japan's highest mountain?",["Mount Fuji","Mount Aso","Mount Kita","Mount Haku"],0,"Mount Fuji is 3,776 metres high."],
+["Nature","Which flower is celebrated during Japan's springtime hanami season?",["Cherry blossom","Tulip","Sunflower","Daisy"],0,"People gather to enjoy cherry blossoms, or sakura."],
+["History","What was the ancient capital of Japan before Tokyo?",["Osaka","Kyoto","Hiroshima","Nara"],1,"Kyoto served as Japan's capital for more than a thousand years."],
+["Food","What is the name of the Japanese dish of vinegared rice often served with seafood?",["Ramen","Sushi","Tempura","Miso"],1,"Sushi is made with seasoned rice; it isn't always raw fish."],
+["Geography","Japan is made up of thousands of what?",["Deserts","Islands","Glaciers","Volcanoes only"],1,"Japan is an island country with thousands of islands."],
+["Animal","Which animal is famous for bathing in hot springs in snowy parts of Japan?",["Snow monkey","Red panda","Koala","Lemur"],0,"Japanese macaques are also called snow monkeys."]]},
+"Brazil":{flag:"🇧🇷",capital:"Brasília",qs:[
+["Language","What is the official language of Brazil?",["Spanish","Portuguese","French","English"],1,"Brazil is the largest Portuguese-speaking country."],
+["Currency","What is Brazil's currency?",["Peso","Real","Euro","Sol"],1,"The currency is the Brazilian real."],
+["River","Which enormous river system flows through the Amazon rainforest?",["Nile","Amazon","Mississippi","Danube"],1,"The Amazon is one of the world's largest river systems."],
+["Nature","Which rainforest covers a large part of northern Brazil?",["Congo","Amazon","Black Forest","Daintree"],1,"The Amazon rainforest is shared by several South American countries."],
+["History","In which year did Brazil declare independence from Portugal?",["1500","1822","1889","1960"],1,"Brazil declared independence in 1822."],
+["Sport","Which sport is Brazil especially famous for?",["Cricket","Football (soccer)","Curling","Rugby league"],1,"Football is hugely popular across Brazil."],
+["City","What is Brazil's capital city?",["Rio de Janeiro","São Paulo","Brasília","Salvador"],2,"Brasília became the capital in 1960."],
+["Animal","Which large cat lives in the Brazilian Pantanal and Amazon?",["Jaguar","Tiger","Snow leopard","Lynx"],0,"The jaguar is the largest big cat in the Americas."]]},
+"Egypt":{flag:"🇪🇬",capital:"Cairo",qs:[
+["Language","What is the official language of Egypt?",["Arabic","Greek","Turkish","Amharic"],0,"Arabic is Egypt's official language."],
+["Currency","What is Egypt's currency?",["Dinar","Egyptian pound","Riyal","Dirham"],1,"Egypt uses the Egyptian pound."],
+["River","Which famous river flows through Egypt?",["Nile","Amazon","Volga","Ganges"],0,"The Nile has supported communities in Egypt for thousands of years."],
+["History","Which ancient structures were built as royal tombs at Giza?",["Colosseum","Pyramids","Stonehenge","Ziggurats"],1,"The Giza pyramids were built as tombs for pharaohs."],
+["Desert","Which desert covers much of western Egypt?",["Gobi","Sahara","Atacama","Kalahari"],1,"The Sahara is the world's largest hot desert."],
+["Flower","Which flower is a famous symbol in ancient Egyptian art?",["Lotus","Tulip","Rose","Iris"],0,"The lotus symbolised rebirth and the sun in ancient Egypt."],
+["City","What is Egypt's capital?",["Alexandria","Cairo","Luxor","Giza"],1,"Cairo is Egypt's capital and largest city."],
+["Sea","Which sea lies to the east of Egypt?",["Baltic Sea","Red Sea","Black Sea","Caspian Sea"],1,"The Red Sea borders eastern Egypt."]]},
+"Canada":{flag:"🇨🇦",capital:"Ottawa",qs:[
+["Language","Which two languages are official at the federal level in Canada?",["English and French","English and Spanish","French and German","English and Inuktitut"],0,"English and French are Canada's federal official languages."],
+["Currency","What is Canada's currency?",["US dollar","Canadian dollar","Euro","Pound"],1,"Canada uses the Canadian dollar."],
+["Nature","Which leaf appears on Canada's national flag?",["Oak","Maple","Birch","Aspen"],1,"The maple leaf is a national symbol of Canada."],
+["Mountain","Which mountain range stretches along western Canada?",["Andes","Rocky Mountains","Alps","Atlas"],1,"The Canadian Rockies are part of the North American Cordillera."],
+["Animal","Which animal is a well-known Canadian national symbol?",["Beaver","Kangaroo","Panda","Lion"],0,"The beaver is an official symbol of Canada."],
+["City","What is Canada's capital?",["Toronto","Vancouver","Ottawa","Montreal"],2,"Ottawa is in the province of Ontario."],
+["Geography","What is the largest country in the world by area after Russia?",["China","Canada","USA","Brazil"],1,"Canada is the world's second-largest country by area."],
+["History","Which year did Canada's Confederation begin?",["1492","1776","1867","1914"],2,"Confederation began on 1 July 1867."]]},
+"Australia":{flag:"🇦🇺",capital:"Canberra",qs:[
+["Language","What is the most widely spoken language in Australia?",["English","French","Maori","Dutch"],0,"English is the most widely spoken language."],
+["Currency","What is Australia's currency?",["Australian dollar","Euro","Pound","Rand"],0,"Australia uses the Australian dollar."],
+["Nature","What is the name of the world's largest coral reef system off Australia's coast?",["Great Barrier Reef","Ningaloo Desert","Blue Reef","Coral Triangle"],0,"The Great Barrier Reef lies off Queensland."],
+["Animal","Which animal carries its baby in a pouch?",["Koala","Kangaroo","Both of these","Emu"],2,"Kangaroos and koalas are both marsupials."],
+["Geography","What is Australia's capital city?",["Sydney","Melbourne","Canberra","Perth"],2,"Canberra is the national capital, not Sydney."],
+["History","Which Indigenous peoples have lived in Australia for tens of thousands of years?",["Aboriginal and Torres Strait Islander peoples","Maori only","Sámi","Ainu"],0,"Australia's First Peoples have diverse cultures and histories."],
+["Mountain","What is the name of Australia's highest mainland mountain?",["Mount Kosciuszko","Uluru","Mount Cook","Mount Ossa"],0,"Mount Kosciuszko is 2,228 metres high."],
+["Flower","Which flower is Australia's national floral emblem?",["Golden wattle","Rose","Waratah","Kangaroo paw"],0,"The golden wattle is Australia's national floral emblem."]]},
+"India":{flag:"🇮🇳",capital:"New Delhi",qs:[
+["Language","Which language is one of the two official languages of India's Union government, alongside English?",["Hindi","Tamil","Bengali","Punjabi"],0,"Hindi and English are used for Union government purposes; India has many scheduled languages."],
+["Currency","What is India's currency?",["Rupee","Taka","Rial","Yen"],0,"India uses the Indian rupee."],
+["River","Which sacred river flows through Varanasi?",["Ganges","Indus","Brahmaputra","Godavari"],0,"The Ganges, known as the Ganga in India, flows through Varanasi."],
+["Mountain","Which mountain range contains Mount Everest and borders northern India?",["Himalayas","Urals","Andes","Alps"],0,"The Himalayas stretch across several countries in Asia."],
+["History","Which famous monument was built by Mughal emperor Shah Jahan?",["Taj Mahal","Red Fort of Delhi","India Gate","Qutub Minar"],0,"The Taj Mahal was built in memory of Mumtaz Mahal."],
+["Animal","Which large cat is India's national animal?",["Tiger","Lion","Leopard","Cheetah"],0,"The Bengal tiger is India's national animal."],
+["Flower","What is India's national flower?",["Lotus","Rose","Jasmine","Marigold"],0,"The lotus is India's national flower."],
+["Geography","What is India's capital?",["Mumbai","New Delhi","Kolkata","Chennai"],1,"New Delhi is the capital of India."]]},
+"Norway":{flag:"🇳🇴",capital:"Oslo",qs:[
+["Language","What is the main official language of Norway?",["Norwegian","Swedish","Danish","Finnish"],0,"Norwegian has two written standards: Bokmål and Nynorsk."],
+["Currency","What currency does Norway use?",["Euro","Norwegian krone","Krona","Pound"],1,"Norway uses the Norwegian krone, not the euro."],
+["Nature","What is a fjord?",["A deep sea inlet between steep cliffs","A desert dune","A frozen lake","A type of forest"],0,"Fjords were carved by glaciers."],
+["Mountain","What is Norway's highest mountain?",["Galdhøpiggen","Mount Elbrus","Kebnekaise","Ben Nevis"],0,"Galdhøpiggen is 2,469 metres high."],
+["History","What were the seafaring Norse people of the Viking Age commonly called?",["Vikings","Samurai","Phoenicians","Mongols"],0,"Viking-age Scandinavians travelled, traded and settled widely."],
+["Animal","Which animal is strongly associated with Arctic Norway?",["Polar bear","Panda","Koala","Giraffe"],0,"Polar bears live in the Svalbard archipelago, part of Norway."],
+["City","What is Norway's capital?",["Bergen","Trondheim","Oslo","Stavanger"],2,"Oslo is Norway's capital."],
+["Light","What natural light display can sometimes be seen in northern Norway in winter?",["Aurora borealis","Rainbow","Mirage","St Elmo's fire"],0,"The northern lights are caused by charged particles interacting with Earth's atmosphere."]]},
+"Kenya":{flag:"🇰🇪",capital:"Nairobi",qs:[
+["Language","Which two languages are official in Kenya?",["Swahili and English","Arabic and French","English and German","Amharic and Somali"],0,"Kiswahili and English are Kenya's official languages."],
+["Currency","What is Kenya's currency?",["Kenyan shilling","Rand","Birr","Cedi"],0,"Kenya uses the Kenyan shilling."],
+["Mountain","What is Africa's second-highest mountain, located in Kenya?",["Mount Kenya","Kilimanjaro","Atlas","Ras Dashen"],0,"Mount Kenya is Africa's second-highest peak."],
+["Animal","Which animal is famous for its long neck and browsing treetops?",["Giraffe","Zebra","Hippo","Warthog"],0,"Giraffes are common in several Kenyan habitats."],
+["Geography","What is Kenya's capital city?",["Mombasa","Nairobi","Kisumu","Nakuru"],1,"Nairobi is Kenya's capital."],
+["Nature","Which large African lake borders western Kenya?",["Lake Victoria","Lake Chad","Lake Malawi","Lake Tanganyika"],0,"Lake Victoria is shared by Kenya, Tanzania and Uganda."],
+["History","In which year did Kenya gain independence from Britain?",["1945","1963","1975","1990"],1,"Kenya became independent on 12 December 1963."],
+["Flower","Which flower is the national flower of Kenya?",["Orchid","No officially designated national flower","Tulip","Rose"],1,"Kenya does not have a universally recognised official national flower."]]}
+};
+
+// Expanded country pool: additional destinations use the same four-question, four-option format.
+Object.assign(countries, {
+"Mexico":{flag:"\ud83c\uddf2\ud83c\uddfd",capital:"Mexico City",qs:[["History", "Which ancient civilisation built the city of Teotihuacan? ", ["The Maya", "The Mexica (Aztecs)", "A civilisation predating the Aztecs, whose identity is uncertain", "The Olmec"], 2, "Teotihuacan flourished centuries before the Aztec Empire; its founders remain uncertain."], ["Geography", "Which body of water lies east of Mexico's Yucatán Peninsula?", ["Gulf of California", "Caribbean Sea", "Pacific Ocean", "Gulf of Alaska"], 1, "The Yucatán Peninsula borders the Caribbean Sea to the east."], ["Culture", "What is Día de los Muertos primarily a time to do?", ["Celebrate the harvest", "Remember and honour deceased loved ones", "Mark the start of the rainy season", "Commemorate independence from Spain"], 1, "Families remember loved ones with ofrendas, food, flowers and gatherings."], ["Nature", "The monarch butterfly migration in Mexico is famous for arriving in which region?", ["Yucatán", "Baja California", "Michoacán and the State of Mexico", "Sonora"], 2, "Millions of monarch butterflies overwinter in forest sanctuaries in central Mexico."]]},
+"Italy":{flag:"\ud83c\uddee\ud83c\uddf9",capital:"Rome",qs:[["History", "Which Roman emperor commissioned the Colosseum's construction?", ["Augustus", "Vespasian", "Nero", "Hadrian"], 1, "Construction began under Vespasian and the amphitheatre opened under Titus."], ["Geography", "Which mountain range forms much of Italy's northern border?", ["Pyrenees", "Carpathians", "Alps", "Apennines"], 2, "The Alps arc across northern Italy."], ["Art", "Which artist painted the ceiling of the Sistine Chapel?", ["Raphael", "Michelangelo", "Leonardo da Vinci", "Caravaggio"], 1, "Michelangelo painted the Sistine Chapel ceiling between 1508 and 1512."], ["Food", "Which pasta shape is traditionally associated with the region of Liguria and pesto alla genovese?", ["Trofie", "Orecchiette", "Pappardelle", "Rigatoni"], 0, "Trofie with pesto is a classic Ligurian combination."]]},
+"South Africa":{flag:"\ud83c\uddff\ud83c\udde6",capital:"Pretoria (administrative)",qs:[["History", "In which year did South Africa hold its first fully democratic national elections?", ["1989", "1994", "1999", "2004"], 1, "The first all-race democratic elections took place in April 1994."], ["Geography", "Which ocean borders South Africa's east coast?", ["Atlantic Ocean", "Indian Ocean", "Southern Ocean only", "Pacific Ocean"], 1, "The Indian Ocean borders the east coast; the Atlantic borders the west."], ["Nature", "Which national park is especially famous for large populations of African wildlife?", ["Kruger National Park", "Table Mountain National Park", "Golden Gate Highlands", "West Coast National Park"], 0, "Kruger is one of Africa's best-known wildlife reserves."], ["Culture", "What are South Africa's national rugby team commonly called?", ["The Lions", "The Springboks", "The Proteas", "The Sharks"], 1, "The national rugby union team is known as the Springboks."]]},
+"China":{flag:"\ud83c\udde8\ud83c\uddf3",capital:"Beijing",qs:[["History", "Which dynasty built much of the Great Wall sections commonly visited today?", ["Qin only", "Ming", "Tang", "Song"], 1, "Many of the best-known surviving sections date from the Ming dynasty."], ["Geography", "Which river is the longest entirely within China?", ["Pearl River", "Yellow River", "Yangtze River", "Mekong"], 2, "The Yangtze is China's longest river."], ["Culture", "What is the traditional Chinese New Year calendar based primarily on?", ["A lunisolar calendar", "A purely solar calendar", "The Gregorian calendar", "A lunar week system"], 0, "The traditional calendar combines lunar months with solar-year adjustments."], ["Invention", "Which material was developed in China and transformed the spread of written knowledge?", ["Concrete", "Paper", "Porcelain enamel", "Glass"], 1, "Papermaking developed in China and later spread westward."]]},
+"Greece":{flag:"\ud83c\uddec\ud83c\uddf7",capital:"Athens",qs:[["History", "Which ancient Athenian leader is strongly associated with the development of democracy in the 5th century BCE?", ["Pericles", "Leonidas", "Philip II", "Solon only"], 0, "Pericles was a leading figure during Athens' democratic and cultural high point."], ["Geography", "Which sea lies east of mainland Greece?", ["Ionian Sea", "Aegean Sea", "Adriatic Sea", "Tyrrhenian Sea"], 1, "The Aegean Sea lies between Greece and Türkiye."], ["Mythology", "In Greek mythology, who was the god of the sea?", ["Apollo", "Ares", "Poseidon", "Hermes"], 2, "Poseidon was associated with the sea, earthquakes and horses."], ["Architecture", "What is the name of the hill in Athens crowned by the Parthenon?", ["Lycabettus", "Acropolis", "Pnyx", "Mount Hymettus"], 1, "The Parthenon stands on the Acropolis of Athens."]]},
+"Argentina":{flag:"\ud83c\udde6\ud83c\uddf7",capital:"Buenos Aires",qs:[["Geography", "Which mountain is the highest peak in the Americas?", ["Ojos del Salado", "Aconcagua", "Huascarán", "Fitz Roy"], 1, "Aconcagua in the Andes reaches about 6,961 metres."], ["Culture", "Tango developed in the late 19th century around which region?", ["Patagonia", "Buenos Aires and the Río de la Plata", "The Andes highlands", "The Pampas interior only"], 1, "Tango emerged in the port-city culture of Buenos Aires and nearby Montevideo."], ["Nature", "What is the vast grassland region of central Argentina called?", ["Pampas", "Llanos", "Cerrado", "Altiplano"], 0, "The Pampas are fertile plains important to Argentina's agriculture."], ["History", "Who led Argentina's independence movement and is honoured as a national hero?", ["José de San Martín", "Simón Bolívar", "Bernardo O'Higgins", "Francisco Pizarro"], 0, "José de San Martín played a central role in independence across southern South America."]]},
+"Turkey":{flag:"\ud83c\uddf9\ud83c\uddf7",capital:"Ankara",qs:[["History", "What was Istanbul known as before it became the capital of the Ottoman Empire?", ["Alexandria", "Constantinople", "Antioch", "Ephesus"], 1, "Constantinople was the historic Byzantine capital before the Ottoman conquest."], ["Geography", "Which narrow waterway separates the European and Asian sides of Istanbul?", ["Dardanelles", "Bosphorus", "Suez Canal", "Kerch Strait"], 1, "The Bosphorus connects the Black Sea with the Sea of Marmara."], ["Architecture", "Which Istanbul landmark was originally built as a Byzantine cathedral in the 6th century?", ["Topkapı Palace", "Hagia Sophia", "Blue Mosque", "Galata Tower"], 1, "Hagia Sophia was completed under Emperor Justinian in 537."], ["Food", "What is the main ingredient in traditional Turkish lokum, also called Turkish delight?", ["Rice flour only", "Starch and sugar", "Semolina and honey", "Ground almonds and dates"], 1, "Lokum is a soft confection typically made from sugar and starch."]]},
+"Iceland":{flag:"\ud83c\uddee\ud83c\uddf8",capital:"Reykjav\u00edk",qs:[["Geography", "Which tectonic plates meet across Iceland?", ["African and Eurasian", "North American and Eurasian", "Pacific and North American", "Arabian and Eurasian"], 1, "Iceland straddles the Mid-Atlantic Ridge between the North American and Eurasian plates."], ["Nature", "What powers much of Iceland's space heating?", ["Coal", "Geothermal energy", "Nuclear power", "Imported wood"], 1, "Geothermal energy is widely used for heating buildings."], ["History", "What is the name of Iceland's parliament, often described as one of the world's oldest?", ["Storting", "Althing", "Folketing", "Sejm"], 1, "The Alþingi was established in 930 at Þingvellir."], ["Culture", "Which Icelandic natural phenomenon can produce colourful lights in the night sky?", ["Midnight sun", "Aurora borealis", "Polar mirage", "Solar eclipse"], 1, "The northern lights are frequently visible during dark, clear winter nights."]]},
+"Morocco":{flag:"\ud83c\uddf2\ud83c\udde6",capital:"Rabat",qs:[["Geography", "Which mountain range runs across Morocco and parts of neighbouring countries?", ["Atlas Mountains", "Alps", "Drakensberg", "Caucasus"], 0, "The Atlas Mountains extend across Morocco, Algeria and Tunisia."], ["Culture", "Which Moroccan city is especially famous for its historic medina and Jemaa el-Fnaa square?", ["Casablanca", "Marrakesh", "Tangier", "Agadir"], 1, "Marrakesh's medina and central square are internationally renowned."], ["History", "Which dynasty founded the city of Fez in the late 8th century?", ["Idrisid", "Almohad", "Saadi", "Alaouite"], 0, "Fez was founded under Idris I and developed under the Idrisid dynasty."], ["Food", "What is the traditional cooking vessel used to prepare a Moroccan tagine?", ["A clay pot with a conical lid", "A flat iron griddle", "A copper pressure cooker", "A stone oven only"], 0, "A tagine is both the conical-lidded cooking vessel and the dish prepared in it."]]},
+"New Zealand":{flag:"\ud83c\uddf3\ud83c\uddff",capital:"Wellington",qs:[["Geography", "What is the Māori name for New Zealand?", ["Rapa Nui", "Aotearoa", "Te Waipounamu only", "Hawaiki"], 1, "Aotearoa is the widely used Māori name for New Zealand."], ["Nature", "Which flightless bird is a national symbol of New Zealand?", ["Emu", "Kiwi", "Cassowary", "Kākāpō only"], 1, "The kiwi is an iconic native bird and national symbol."], ["History", "Which 1840 agreement is central to the relationship between Māori and the British Crown?", ["Treaty of Waitangi", "Treaty of Paris", "Treaty of Tordesillas", "Treaty of Utrecht"], 0, "Te Tiriti o Waitangi / the Treaty of Waitangi was signed in 1840."], ["Film", "Which film trilogy famously used New Zealand landscapes as Middle-earth?", ["Harry Potter", "The Lord of the Rings", "The Matrix", "Pirates of the Caribbean"], 1, "Peter Jackson's Lord of the Rings films were largely shot in New Zealand."]]},
+"Portugal":{flag:"\ud83c\uddf5\ud83c\uddf9",capital:"Lisbon",qs:[["History", "Which Portuguese explorer reached India by sea around the Cape of Good Hope in 1498?", ["Ferdinand Magellan", "Vasco da Gama", "Bartolomeu Dias", "Pedro Álvares Cabral"], 1, "Vasco da Gama reached Calicut in 1498."], ["Geography", "Which river flows through Lisbon before reaching the Atlantic?", ["Douro", "Tagus", "Guadiana", "Minho"], 1, "The Tagus (Tejo) estuary meets the Atlantic at Lisbon."], ["Culture", "Fado is a traditional Portuguese form of what?", ["Dance", "Music and song", "Ceramic art", "Street theatre"], 1, "Fado is known for expressive singing and themes of longing."], ["Food", "Pastel de nata is best described as which dessert?", ["Custard tart", "Almond biscuit", "Rice pudding", "Fried doughnut"], 0, "Pastéis de nata are small Portuguese custard tarts."]]},
+"Spain":{flag:"\ud83c\uddea\ud83c\uddf8",capital:"Madrid",qs:[["Art", "Which Spanish artist co-founded Cubism with Georges Braque?", ["Salvador Dalí", "Pablo Picasso", "Francisco Goya", "Joan Miró"], 1, "Picasso was a central co-founder of Cubism."], ["Geography", "Which river is the longest on the Iberian Peninsula?", ["Ebro", "Tagus", "Guadalquivir", "Duero"], 1, "The Tagus is the longest river on the Iberian Peninsula."], ["Architecture", "The Sagrada Família is a famous unfinished basilica in which city?", ["Seville", "Madrid", "Barcelona", "Valencia"], 2, "Antoni Gaudí's basilica is in Barcelona."], ["Food", "Which ingredient is central to a traditional Spanish tortilla española?", ["Potato", "Rice", "Chickpeas", "Cod"], 0, "The Spanish omelette is typically made with eggs and potatoes, often onion."]]},
+"Sweden":{flag:"\ud83c\uddf8\ud83c\uddea",capital:"Stockholm",qs:[["Geography", "Which Scandinavian country lies directly west of Sweden?", ["Finland", "Norway", "Denmark", "Estonia"], 1, "Norway shares Sweden's long western border."], ["Invention", "Which Swedish inventor gave his name to the Nobel Prizes?", ["Alfred Nobel", "Anders Celsius", "Carl Linnaeus", "Gustaf Dalén"], 0, "Alfred Nobel's will established the prizes."], ["Culture", "Midsummer celebrations in Sweden are traditionally held around which event?", ["Winter solstice", "Summer solstice", "First snowfall", "Autumn equinox"], 1, "Midsummer festivities take place near the summer solstice."], ["Design", "Which Swedish company is especially associated with flat-pack furniture?", ["Volvo", "IKEA", "Ericsson", "H&M"], 1, "IKEA was founded in Sweden and popularised flat-pack furniture."]]},
+"Thailand":{flag:"\ud83c\uddf9\ud83c\udded",capital:"Bangkok",qs:[["Geography", "Which river flows through Bangkok?", ["Mekong", "Chao Phraya", "Irrawaddy", "Salween"], 1, "The Chao Phraya runs through Bangkok to the Gulf of Thailand."], ["History", "What was Thailand formerly widely known as?", ["Burma", "Siam", "Ceylon", "Indochina"], 1, "The country was officially renamed Thailand in 1939, with a brief reversal."], ["Culture", "Songkran is the Thai festival most associated with which celebration?", ["Lunar New Year", "Thai New Year", "Harvest festival", "Festival of lights"], 1, "Songkran marks the traditional Thai New Year in April."], ["Food", "Which herb gives tom yum soup much of its distinctive citrus aroma?", ["Lemongrass", "Sage", "Dill", "Rosemary"], 0, "Lemongrass, galangal and lime leaves are key aromatic ingredients."]]},
+"Indonesia":{flag:"\ud83c\uddee\ud83c\udde9",capital:"Jakarta",qs:[["Geography", "Indonesia is an archipelago located mainly between which two oceans?", ["Atlantic and Arctic", "Indian and Pacific", "Pacific and Southern", "Indian and Atlantic"], 1, "Indonesia lies between the Indian and Pacific oceans."], ["Nature", "Which Indonesian island is home to wild Komodo dragons?", ["Bali", "Komodo", "Java", "Sumatra"], 1, "Komodo dragons live on Komodo and several nearby islands."], ["Culture", "What is the name of Indonesia's traditional wax-resist textile art?", ["Batik", " ikat", "Kente", "Tartan"], 0, "Batik uses wax-resist dyeing and is an important Indonesian cultural art."], ["History", "Borobudur, a major Buddhist monument, is located on which island?", ["Sumatra", "Java", "Sulawesi", "Borneo"], 1, "Borobudur is on the island of Java."]]},
+"Peru":{flag:"\ud83c\uddf5\ud83c\uddea",capital:"Lima",qs:[["History", "Machu Picchu was built by which civilisation?", ["Maya", "Inca", "Aztec", "Moche"], 1, "Machu Picchu is an Inca site built in the 15th century."], ["Geography", "Which mountain range runs along Peru's eastern side of the Pacific coast?", ["Rockies", "Andes", "Alps", "Atlas"], 1, "The Andes run through western South America, including Peru."], ["Nature", "Lake Titicaca, shared by Peru and Bolivia, is famous as what?", ["The world's deepest lake", "A high-altitude navigable lake", "A saltwater lagoon", "A volcanic crater lake"], 1, "Titicaca is a large lake high in the Andes and is navigable."], ["Food", "Ceviche in Peru is traditionally prepared by marinating which seafood in citrus?", ["Fish", "Beef", "Chicken", "Pork"], 0, "Peruvian ceviche commonly uses raw fish cured in lime juice."]]},
+"Chile":{flag:"\ud83c\udde8\ud83c\uddf1",capital:"Santiago",qs:[["Geography", "Which extremely dry desert lies in northern Chile?", ["Sahara", "Atacama", "Gobi", "Namib"], 1, "The Atacama is one of the driest non-polar deserts on Earth."], ["Nature", "Which island territory of Chile is famous for monumental moai statues?", ["Chiloé", "Easter Island (Rapa Nui)", "Tierra del Fuego", "Juan Fernández"], 1, "Rapa Nui is renowned for its moai statues."], ["Geography", "Which long mountain range forms much of Chile's eastern border?", ["Andes", "Alps", "Appalachians", "Ural Mountains"], 0, "The Andes form the natural border with Argentina and Bolivia."], ["Wine", "Which red grape variety is particularly associated with Chilean wine?", ["Carménère", "Nebbiolo", "Tempranillo", "Pinotage"], 0, "Carménère became a signature grape variety in Chile."]]},
+"Switzerland":{flag:"\ud83c\udde8\ud83c\udded",capital:"Bern",qs:[["Geography", "Which mountain range dominates much of southern Switzerland?", ["Pyrenees", "Alps", "Carpathians", "Apennines"], 1, "The Swiss Alps cover much of the country's south and centre."], ["Politics", "What is the name of Switzerland's system of direct popular votes on many issues?", ["Parliamentary sovereignty", "Direct democracy", "Absolute monarchy", "Federal appointment"], 1, "Referendums and popular initiatives are key parts of Swiss direct democracy."], ["Language", "Which of these is NOT one of Switzerland's four national languages?", ["German", "French", "Romansh", "Dutch"], 3, "Switzerland's national languages are German, French, Italian and Romansh."], ["Food", "Fondue moitié-moitié traditionally combines which two cheeses?", ["Gruyère and Vacherin Fribourgeois", "Brie and Camembert", "Emmental and blue cheese", "Raclette and Appenzeller"], 0, "The classic moitié-moitié uses Gruyère and Vacherin Fribourgeois."]]},
+"Poland":{flag:"\ud83c\uddf5\ud83c\uddf1",capital:"Warsaw",qs:[["History", "Which Polish astronomer proposed a heliocentric model of the solar system?", ["Johannes Kepler", "Nicolaus Copernicus", "Galileo Galilei", "Tycho Brahe"], 1, "Copernicus argued that Earth and the other planets orbit the Sun."], ["Geography", "Which sea lies north of Poland?", ["Black Sea", "Baltic Sea", "North Sea", "Adriatic Sea"], 1, "Poland has a coastline on the Baltic Sea."], ["History", "Which Polish city was the historic royal capital before Warsaw?", ["Gdańsk", "Kraków", "Wrocław", "Łódź"], 1, "Kraków served as Poland's royal capital for centuries."], ["Food", "Pierogi are best described as what?", ["Stuffed dumplings", "Smoked sausages", "Rye pancakes", "Sweet yeast buns"], 0, "Pierogi are dumplings with savoury or sweet fillings."]]},
+"Vietnam":{flag:"\ud83c\uddfb\ud83c\uddf3",capital:"Hanoi",qs:[["Geography", "Which river delta is located in northern Vietnam?", ["Mekong Delta", "Red River Delta", "Irrawaddy Delta", "Chao Phraya Delta"], 1, "The Red River Delta surrounds Hanoi in northern Vietnam."], ["History", "Which city was formerly known as Saigon?", ["Hanoi", "Ho Chi Minh City", "Hue", "Da Nang"], 1, "Saigon was renamed Ho Chi Minh City in 1976."], ["Culture", "What is the name of Vietnam's traditional long tunic dress?", ["Hanbok", "Áo dài", "Kimono", "Sari"], 1, "The áo dài is a long, elegant Vietnamese garment."], ["Food", "Pho is a Vietnamese dish best known as what?", ["Noodle soup", "Steamed rice cake", "Grilled pancake", "Fermented fish salad"], 0, "Phở is a noodle soup often served with herbs and meat."]]}
+});
+
+const map=L.map('map',{scrollWheelZoom:false,worldCopyJump:true,zoomControl:true}).setView([22,12],2);
+L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{maxZoom:7,attribution:'&copy; OpenStreetMap contributors &copy; CARTO'}).addTo(map);
+const initialCountries=['Belgium','France','Japan','Brazil','Egypt','Canada','Australia','India','Norway','Kenya'];
+const chosen=new Set(initialCountries), played=new Set(), retired=new Set();let score=0,current=null,questions=[],qi=0,earned=0,answered=false,geoLayer;
+const totalCountries=Object.keys(countries).length;
+function renderCountryChoiceButtons(){
+ const next=[...chosen].filter(name=>!played.has(name)&&!retired.has(name));
+ const choices=document.getElementById('countryChoices');
+ choices.innerHTML='';
+ next.forEach(name=>{
+  const button=document.createElement('button');
+  button.type='button';button.className='country-choice';
+  button.textContent=`${countries[name].flag} ${name}`;
+  button.onclick=()=>startCountry(name);
+  choices.appendChild(button);
+ });
+ document.getElementById('destinationCount').textContent=`🌐 ${next.length} ${next.length===1?'country':'countries'} to discover`;
+ document.getElementById('destinationHint').textContent=next.length
+  ? 'Choose a country below or tap its highlighted area on the map.'
+  : 'You have explored every available country. Amazing journey!';
+}
+function refreshCountryChoices(){
+ // Retire the entire previous 10-country batch after the player completes
+ // one country from it. The other nine are no longer selectable or eligible.
+ chosen.forEach(name=>retired.add(name));
+ const remaining=Object.keys(countries).filter(name=>!played.has(name)&&!retired.has(name));
+ const shuffled=remaining.map(name=>({name,sort:Math.random()})).sort((a,b)=>a.sort-b.sort);
+ const next=shuffled.slice(0,10).map(x=>x.name);
+ chosen.clear(); next.forEach(name=>chosen.add(name));
+ renderCountryChoiceButtons();
+ if(geoLayer)geoLayer.setStyle(styleFeature);
+}
+const scoreEl=document.getElementById('score'),playedEl=document.getElementById('played');
+function styleFeature(f){
+ const name=f.properties.ADMIN||f.properties.name;
+ const done=played.has(name), target=chosen.has(name);
+ return {
+  color: done ? '#087f5b' : target ? '#d18b16' : '#9aabba',
+  weight: done ? 2.8 : target ? 2.2 : 0.6,
+  fillColor: done ? '#28b487' : target ? '#ffc857' : '#dce5ed',
+  fillOpacity: done ? 0.88 : target ? 0.78 : 0.12
+ };
+}
+function onEach(f,layer){
+ const name=f.properties.ADMIN||f.properties.name;
+ layer.on({
+  mouseover:e=>{if(chosen.has(name)&&!played.has(name))e.target.setStyle({fillColor:'#ffe09a',color:'#a96508',weight:3,fillOpacity:.95});},
+  mouseout:e=>geoLayer.resetStyle(e.target),
+  click:()=>{
+   if(!chosen.has(name)||played.has(name)||retired.has(name))return;
+   map.flyToBounds(layer.getBounds(),{padding:[35,35],duration:0.8,maxZoom:5});
+   setTimeout(()=>startCountry(name),450);
+  }
+ });
+ layer.bindTooltip(name,{sticky:true});
+}
+fetch('https://raw.githubusercontent.com/datasets/geo-countries/master/data/countries.geojson').then(r=>r.json()).then(data=>{geoLayer=L.geoJSON(data,{style:styleFeature,onEachFeature:onEach}).addTo(map);renderCountryChoiceButtons();}).catch(()=>{document.querySelector('.maptop span').textContent='Map data could not load. Check your internet connection and refresh.';});
+function startCountry(name){
+ if(!countries[name]||!chosen.has(name)||played.has(name)||retired.has(name))return;
+ current=name;qi=0;earned=0;
+ document.getElementById('flag').textContent=countries[name].flag;
+ document.getElementById('countryName').textContent=name;
+ document.getElementById('countrySub').textContent='Capital: '+countries[name].capital+' · Choose your mode';
+ document.getElementById('quiz').classList.add('show');
+ document.getElementById('modePicker').hidden=false;
+ document.getElementById('partySetup').hidden=true;
+ document.getElementById('partyArea').hidden=true;
+ document.getElementById('questionArea').hidden=true;
+ document.getElementById('result').hidden=true;
+ document.getElementById('quiz').scrollIntoView({behavior:'smooth',block:'start'});
+}
+document.getElementById('knowledgeModeBtn').onclick=()=>{
+ document.getElementById('modePicker').hidden=true;
+ document.getElementById('questionArea').hidden=false;
+ document.getElementById('countrySub').textContent='Capital: '+countries[current].capital+' · 4 questions';
+ questions=[...countries[current].qs].map(q=>({q,sort:Math.random()})).sort((a,b)=>a.sort-b.sort).slice(0,4).map(x=>x.q);
+ qi=0;earned=0;renderQuestion();
+};
+document.getElementById('partyModeBtn').onclick=()=>{
+ document.getElementById('modePicker').hidden=true;document.getElementById('partySetup').hidden=false;
+};
+let partyQuestions=[];
+const partyQuestionBank={"Belgium":[{q:"How high is Signal de Botrange?",unit:"metres",answer:694,explain:"The approximate answer is 694 metres. Figures can vary slightly by source or measurement."},{q:"How long is the Belgian coast?",unit:"kilometres",answer:67,explain:"The approximate answer is 67 kilometres. Figures can vary slightly by source or measurement."},{q:"How long is the River Meuse within Belgium?",unit:"kilometres",answer:183,explain:"The approximate answer is 183 kilometres. Figures can vary slightly by source or measurement."},{q:"How many provinces does Belgium have?",unit:"provinces",answer:10,explain:"The approximate answer is 10 provinces. Figures can vary slightly by source or measurement."}],"France":[{q:"How tall is the Eiffel Tower?",unit:"metres",answer:330,explain:"The approximate answer is 330 metres. Figures can vary slightly by source or measurement."},{q:"How long is the River Seine?",unit:"kilometres",answer:777,explain:"The approximate answer is 777 kilometres. Figures can vary slightly by source or measurement."},{q:"How high is Mont Blanc?",unit:"metres",answer:4806,explain:"The approximate answer is 4,806 metres. Figures can vary slightly by source or measurement."},{q:"How many regions does metropolitan France have?",unit:"regions",answer:13,explain:"The approximate answer is 13 regions. Figures can vary slightly by source or measurement."}],"Japan":[{q:"How high is Mount Fuji?",unit:"metres",answer:3776,explain:"The approximate answer is 3,776 metres. Figures can vary slightly by source or measurement."},{q:"How many prefectures does Japan have?",unit:"prefectures",answer:47,explain:"The approximate answer is 47 prefectures. Figures can vary slightly by source or measurement."},{q:"How long is the Shinkansen network, roughly?",unit:"kilometres",answer:3000,explain:"The approximate answer is 3,000 kilometres. Figures can vary slightly by source or measurement."},{q:"How many main islands is Japan commonly said to have?",unit:"islands",answer:4,explain:"The approximate answer is 4 islands. Figures can vary slightly by source or measurement."}],"Brazil":[{q:"How high is Pico da Neblina?",unit:"metres",answer:2995,explain:"The approximate answer is 2,995 metres. Figures can vary slightly by source or measurement."},{q:"How many states does Brazil have?",unit:"states",answer:26,explain:"The approximate answer is 26 states. Figures can vary slightly by source or measurement."},{q:"How long is the Amazon River, approximately?",unit:"kilometres",answer:6400,explain:"The approximate answer is 6,400 kilometres. Figures can vary slightly by source or measurement."},{q:"How large is the Amazon rainforest?",unit:"million square kilometres",answer:5.5,explain:"The approximate answer is 5.5 million square kilometres. Figures can vary slightly by source or measurement."}],"Egypt":[{q:"How tall is the Great Pyramid today?",unit:"metres",answer:139,explain:"The approximate answer is 139 metres. Figures can vary slightly by source or measurement."},{q:"How long is the Nile River?",unit:"kilometres",answer:6650,explain:"The approximate answer is 6,650 kilometres. Figures can vary slightly by source or measurement."},{q:"How long is the Suez Canal?",unit:"kilometres",answer:193,explain:"The approximate answer is 193 kilometres. Figures can vary slightly by source or measurement."},{q:"How many pyramids have been identified in Egypt, approximately?",unit:"pyramids",answer:118,explain:"The approximate answer is 118 pyramids. Figures can vary slightly by source or measurement."}],"Canada":[{q:"How high is Mount Logan?",unit:"metres",answer:5959,explain:"The approximate answer is 5,959 metres. Figures can vary slightly by source or measurement."},{q:"How long is Canada’s coastline, including islands?",unit:"kilometres",answer:202080,explain:"The approximate answer is 202,080 kilometres. Figures can vary slightly by source or measurement."},{q:"How many provinces and territories does Canada have combined?",unit:"provinces and territories",answer:13,explain:"The approximate answer is 13 provinces and territories. Figures can vary slightly by source or measurement."},{q:"How many Great Lakes touch Canada?",unit:"lakes",answer:5,explain:"The approximate answer is 5 lakes. Figures can vary slightly by source or measurement."}],"Australia":[{q:"How long is the Great Barrier Reef?",unit:"kilometres",answer:2300,explain:"The approximate answer is 2,300 kilometres. Figures can vary slightly by source or measurement."},{q:"How high is Mount Kosciuszko?",unit:"metres",answer:2228,explain:"The approximate answer is 2,228 metres. Figures can vary slightly by source or measurement."},{q:"How many states does Australia have?",unit:"states",answer:6,explain:"The approximate answer is 6 states. Figures can vary slightly by source or measurement."},{q:"How long is the Dingo Fence, approximately?",unit:"kilometres",answer:5600,explain:"The approximate answer is 5,600 kilometres. Figures can vary slightly by source or measurement."}],"India":[{q:"How high is Kangchenjunga?",unit:"metres",answer:8586,explain:"The approximate answer is 8,586 metres. Figures can vary slightly by source or measurement."},{q:"How many states does India have?",unit:"states",answer:28,explain:"The approximate answer is 28 states. Figures can vary slightly by source or measurement."},{q:"How long is the Ganges River?",unit:"kilometres",answer:2525,explain:"The approximate answer is 2,525 kilometres. Figures can vary slightly by source or measurement."},{q:"How many union territories does India have?",unit:"territories",answer:8,explain:"The approximate answer is 8 territories. Figures can vary slightly by source or measurement."}],"Norway":[{q:"How high is Galdhøpiggen?",unit:"metres",answer:2469,explain:"The approximate answer is 2,469 metres. Figures can vary slightly by source or measurement."},{q:"How long is Sognefjord?",unit:"kilometres",answer:205,explain:"The approximate answer is 205 kilometres. Figures can vary slightly by source or measurement."},{q:"How many counties does Norway have?",unit:"counties",answer:15,explain:"The approximate answer is 15 counties. Figures can vary slightly by source or measurement."},{q:"How long is Norway’s coastline including fjords and islands, roughly?",unit:"kilometres",answer:100915,explain:"The approximate answer is 100,915 kilometres. Figures can vary slightly by source or measurement."}],"Kenya":[{q:"How high is Mount Kenya’s highest peak?",unit:"metres",answer:5199,explain:"The approximate answer is 5,199 metres. Figures can vary slightly by source or measurement."},{q:"How long is the Tana River?",unit:"kilometres",answer:1000,explain:"The approximate answer is 1,000 kilometres. Figures can vary slightly by source or measurement."},{q:"How high is Mount Elgon, on the Kenya–Uganda border?",unit:"metres",answer:4321,explain:"The approximate answer is 4,321 metres. Figures can vary slightly by source or measurement."},{q:"How many countries share a land border with Kenya?",unit:"countries",answer:5,explain:"The approximate answer is 5 countries. Figures can vary slightly by source or measurement."}],"Mexico":[{q:"How high is Pico de Orizaba?",unit:"metres",answer:5636,explain:"The approximate answer is 5,636 metres. Figures can vary slightly by source or measurement."},{q:"How long is the Mexico–US border?",unit:"kilometres",answer:3145,explain:"The approximate answer is 3,145 kilometres. Figures can vary slightly by source or measurement."},{q:"How many states does Mexico have?",unit:"states",answer:31,explain:"The approximate answer is 31 states. Figures can vary slightly by source or measurement."},{q:"How high is Popocatépetl?",unit:"metres",answer:5426,explain:"The approximate answer is 5,426 metres. Figures can vary slightly by source or measurement."}],"Italy":[{q:"How long is the River Po?",unit:"kilometres",answer:652,explain:"The approximate answer is 652 kilometres. Figures can vary slightly by source or measurement."},{q:"How many regions does Italy have?",unit:"regions",answer:20,explain:"The approximate answer is 20 regions. Figures can vary slightly by source or measurement."},{q:"How high is the Matterhorn?",unit:"metres",answer:4478,explain:"The approximate answer is 4,478 metres. Figures can vary slightly by source or measurement."},{q:"How long is the Strait of Messina at its narrowest crossing?",unit:"kilometres",answer:3.1,explain:"The approximate answer is 3.1 kilometres. Figures can vary slightly by source or measurement."}],"South Africa":[{q:"How long is South Africa’s coastline?",unit:"kilometres",answer:2798,explain:"The approximate answer is 2,798 kilometres. Figures can vary slightly by source or measurement."},{q:"How high is Mafadi?",unit:"metres",answer:3450,explain:"The approximate answer is 3,450 metres. Figures can vary slightly by source or measurement."},{q:"How many official languages does South Africa recognise?",unit:"languages",answer:12,explain:"The approximate answer is 12 languages. Figures can vary slightly by source or measurement."},{q:"How many countries border South Africa by land?",unit:"countries",answer:6,explain:"The approximate answer is 6 countries. Figures can vary slightly by source or measurement."}],"China":[{q:"How long is the Great Wall, including all known sections?",unit:"kilometres",answer:21196,explain:"The approximate answer is 21,196 kilometres. Figures can vary slightly by source or measurement."},{q:"How long is the Yangtze River?",unit:"kilometres",answer:6300,explain:"The approximate answer is 6,300 kilometres. Figures can vary slightly by source or measurement."},{q:"How high is Mount Everest?",unit:"metres",answer:8849,explain:"The approximate answer is 8,849 metres. Figures can vary slightly by source or measurement."},{q:"How many province-level divisions does China have in the standard count?",unit:"divisions",answer:34,explain:"The approximate answer is 34 divisions. Figures can vary slightly by source or measurement."}],"Greece":[{q:"How high is Mount Olympus?",unit:"metres",answer:2918,explain:"The approximate answer is 2,918 metres. Figures can vary slightly by source or measurement."},{q:"How long is the Corinth Canal?",unit:"kilometres",answer:6.3,explain:"The approximate answer is 6.3 kilometres. Figures can vary slightly by source or measurement."},{q:"How many inhabited islands does Greece have, approximately?",unit:"islands",answer:227,explain:"The approximate answer is 227 islands. Figures can vary slightly by source or measurement."},{q:"How many regions does Greece have?",unit:"regions",answer:13,explain:"The approximate answer is 13 regions. Figures can vary slightly by source or measurement."}],"Argentina":[{q:"How high is Aconcagua?",unit:"metres",answer:6961,explain:"The approximate answer is 6,961 metres. Figures can vary slightly by source or measurement."},{q:"How long is the Paraná River?",unit:"kilometres",answer:4880,explain:"The approximate answer is 4,880 kilometres. Figures can vary slightly by source or measurement."},{q:"How many provinces does Argentina have?",unit:"provinces",answer:23,explain:"The approximate answer is 23 provinces. Figures can vary slightly by source or measurement."},{q:"How wide is the Perito Moreno Glacier’s front, approximately?",unit:"metres",answer:5000,explain:"The approximate answer is 5,000 metres. Figures can vary slightly by source or measurement."}],"Turkey":[{q:"How high is Mount Ararat?",unit:"metres",answer:5137,explain:"The approximate answer is 5,137 metres. Figures can vary slightly by source or measurement."},{q:"How long is the Bosporus Strait?",unit:"kilometres",answer:31,explain:"The approximate answer is 31 kilometres. Figures can vary slightly by source or measurement."},{q:"How many provinces does Türkiye have?",unit:"provinces",answer:81,explain:"The approximate answer is 81 provinces. Figures can vary slightly by source or measurement."},{q:"How long is the country’s Mediterranean coastline, approximately?",unit:"kilometres",answer:1600,explain:"The approximate answer is 1,600 kilometres. Figures can vary slightly by source or measurement."}],"Iceland":[{q:"How high is Hvannadalshnúkur?",unit:"metres",answer:2110,explain:"The approximate answer is 2,110 metres. Figures can vary slightly by source or measurement."},{q:"How long is Iceland’s Ring Road?",unit:"kilometres",answer:1322,explain:"The approximate answer is 1,322 kilometres. Figures can vary slightly by source or measurement."},{q:"How many active volcanic systems does Iceland have, approximately?",unit:"systems",answer:30,explain:"The approximate answer is 30 systems. Figures can vary slightly by source or measurement."},{q:"How many people live in Iceland, approximately?",unit:"people",answer:400000,explain:"The approximate answer is 400,000 people. Figures can vary slightly by source or measurement."}],"Morocco":[{q:"How high is Mount Toubkal?",unit:"metres",answer:4167,explain:"The approximate answer is 4,167 metres. Figures can vary slightly by source or measurement."},{q:"How many imperial cities does Morocco traditionally have?",unit:"cities",answer:4,explain:"The approximate answer is 4 cities. Figures can vary slightly by source or measurement."},{q:"How long is the Draa River, approximately?",unit:"kilometres",answer:1100,explain:"The approximate answer is 1,100 kilometres. Figures can vary slightly by source or measurement."},{q:"How long is Morocco’s Atlantic coastline, approximately?",unit:"kilometres",answer:1800,explain:"The approximate answer is 1,800 kilometres. Figures can vary slightly by source or measurement."}],"New Zealand":[{q:"How high is Aoraki / Mount Cook?",unit:"metres",answer:3724,explain:"The approximate answer is 3,724 metres. Figures can vary slightly by source or measurement."},{q:"How long is the Waikato River?",unit:"kilometres",answer:425,explain:"The approximate answer is 425 kilometres. Figures can vary slightly by source or measurement."},{q:"How long is Ninety Mile Beach really?",unit:"kilometres",answer:88,explain:"The approximate answer is 88 kilometres. Figures can vary slightly by source or measurement."},{q:"How many main islands does New Zealand have?",unit:"islands",answer:2,explain:"The approximate answer is 2 islands. Figures can vary slightly by source or measurement."}],"Portugal":[{q:"How high is Mount Pico in the Azores?",unit:"metres",answer:2351,explain:"The approximate answer is 2,351 metres. Figures can vary slightly by source or measurement."},{q:"How long is the Tagus River?",unit:"kilometres",answer:1007,explain:"The approximate answer is 1,007 kilometres. Figures can vary slightly by source or measurement."},{q:"How long is the Vasco da Gama Bridge?",unit:"kilometres",answer:12.3,explain:"The approximate answer is 12.3 kilometres. Figures can vary slightly by source or measurement."},{q:"How many districts does mainland Portugal have?",unit:"districts",answer:18,explain:"The approximate answer is 18 districts. Figures can vary slightly by source or measurement."}],"Spain":[{q:"How high is Mount Teide?",unit:"metres",answer:3715,explain:"The approximate answer is 3,715 metres. Figures can vary slightly by source or measurement."},{q:"How long is the Ebro River?",unit:"kilometres",answer:930,explain:"The approximate answer is 930 kilometres. Figures can vary slightly by source or measurement."},{q:"How many autonomous communities does Spain have?",unit:"communities",answer:17,explain:"The approximate answer is 17 communities. Figures can vary slightly by source or measurement."},{q:"How long is the Camino Francés route, approximately?",unit:"kilometres",answer:780,explain:"The approximate answer is 780 kilometres. Figures can vary slightly by source or measurement."}],"Sweden":[{q:"How long is the Göta Canal?",unit:"kilometres",answer:190,explain:"The approximate answer is 190 kilometres. Figures can vary slightly by source or measurement."},{q:"How many counties does Sweden have?",unit:"counties",answer:21,explain:"The approximate answer is 21 counties. Figures can vary slightly by source or measurement."},{q:"How many lakes does Sweden have, approximately?",unit:"lakes",answer:100000,explain:"The approximate answer is 100,000 lakes. Figures can vary slightly by source or measurement."},{q:"How high is Kebnekaise’s highest summit, approximately?",unit:"metres",answer:2096,explain:"The approximate answer is 2,096 metres. Figures can vary slightly by source or measurement."}],"Thailand":[{q:"How high is Doi Inthanon?",unit:"metres",answer:2565,explain:"The approximate answer is 2,565 metres. Figures can vary slightly by source or measurement."},{q:"How long is the Chao Phraya River?",unit:"kilometres",answer:372,explain:"The approximate answer is 372 kilometres. Figures can vary slightly by source or measurement."},{q:"How many provinces including Bangkok does Thailand have?",unit:"provinces",answer:77,explain:"The approximate answer is 77 provinces. Figures can vary slightly by source or measurement."},{q:"How long is Thailand’s coastline, approximately?",unit:"kilometres",answer:3219,explain:"The approximate answer is 3,219 kilometres. Figures can vary slightly by source or measurement."}],"Indonesia":[{q:"How many islands does Indonesia have, approximately?",unit:"islands",answer:17508,explain:"The approximate answer is 17,508 islands. Figures can vary slightly by source or measurement."},{q:"How high is Puncak Jaya?",unit:"metres",answer:4884,explain:"The approximate answer is 4,884 metres. Figures can vary slightly by source or measurement."},{q:"How many time zones does Indonesia use?",unit:"time zones",answer:3,explain:"The approximate answer is 3 time zones. Figures can vary slightly by source or measurement."},{q:"How many provinces does Indonesia have?",unit:"provinces",answer:38,explain:"The approximate answer is 38 provinces. Figures can vary slightly by source or measurement."}],"Peru":[{q:"How high is Huascarán?",unit:"metres",answer:6768,explain:"The approximate answer is 6,768 metres. Figures can vary slightly by source or measurement."},{q:"How long is the classic Inca Trail?",unit:"kilometres",answer:43,explain:"The approximate answer is 43 kilometres. Figures can vary slightly by source or measurement."},{q:"How many kilometres long is Peru’s coastline?",unit:"kilometres",answer:2414,explain:"The approximate answer is 2,414 kilometres. Figures can vary slightly by source or measurement."},{q:"How many main arms of Lake Titicaca are usually identified?",unit:"main basins",answer:2,explain:"The approximate answer is 2 main basins. Figures can vary slightly by source or measurement."}],"Chile":[{q:"How long is Chile from north to south?",unit:"kilometres",answer:4300,explain:"The approximate answer is 4,300 kilometres. Figures can vary slightly by source or measurement."},{q:"How high is Ojos del Salado?",unit:"metres",answer:6893,explain:"The approximate answer is 6,893 metres. Figures can vary slightly by source or measurement."},{q:"How many regions does Chile have?",unit:"regions",answer:16,explain:"The approximate answer is 16 regions. Figures can vary slightly by source or measurement."},{q:"How long is the Atacama Desert, approximately?",unit:"kilometres",answer:1000,explain:"The approximate answer is 1,000 kilometres. Figures can vary slightly by source or measurement."}],"Switzerland":[{q:"How high is the Matterhorn?",unit:"metres",answer:4478,explain:"The approximate answer is 4,478 metres. Figures can vary slightly by source or measurement."},{q:"How many cantons does Switzerland have?",unit:"cantons",answer:26,explain:"The approximate answer is 26 cantons. Figures can vary slightly by source or measurement."},{q:"How long is the Gotthard Base Tunnel?",unit:"kilometres",answer:57.1,explain:"The approximate answer is 57.1 kilometres. Figures can vary slightly by source or measurement."},{q:"How long is the Great Aletsch Glacier?",unit:"kilometres",answer:20,explain:"The approximate answer is 20 kilometres. Figures can vary slightly by source or measurement."}],"Poland":[{q:"How high is Rysy, Poland’s highest peak?",unit:"metres",answer:2499,explain:"The approximate answer is 2,499 metres. Figures can vary slightly by source or measurement."},{q:"How long is the Vistula River?",unit:"kilometres",answer:1047,explain:"The approximate answer is 1,047 kilometres. Figures can vary slightly by source or measurement."},{q:"How many voivodeships does Poland have?",unit:"regions",answer:16,explain:"The approximate answer is 16 regions. Figures can vary slightly by source or measurement."},{q:"How long is the Hel Peninsula?",unit:"kilometres",answer:35,explain:"The approximate answer is 35 kilometres. Figures can vary slightly by source or measurement."}],"Vietnam":[{q:"How high is Fansipan?",unit:"metres",answer:3147,explain:"The approximate answer is 3,147 metres. Figures can vary slightly by source or measurement."},{q:"How long is the Mekong River?",unit:"kilometres",answer:4350,explain:"The approximate answer is 4,350 kilometres. Figures can vary slightly by source or measurement."},{q:"How long is Vietnam’s coastline?",unit:"kilometres",answer:3260,explain:"The approximate answer is 3,260 kilometres. Figures can vary slightly by source or measurement."},{q:"How many provincial-level administrative units does Vietnam have after its 2025 reorganisation?",unit:"units",answer:34,explain:"The approximate answer is 34 units. Figures can vary slightly by source or measurement."}]};
+
+const safePartyText=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll(chr(34),'&quot;').replaceAll(chr(39),'&#39;');
+let partyPlayers=[],partyScores=[],partyGuesses=[],partyRoundIndex=0,partyPlayerIndex=0;
+function renderPartyTurn(){
+ const q=partyQuestions[partyRoundIndex];
+ document.getElementById('partyRound').textContent=`GUESS ${partyRoundIndex+1} OF 4`;
+ document.getElementById('partyQuestion').textContent=q.q;
+ document.getElementById('partyUnit').textContent='Estimate in '+q.unit+'.';
+ document.getElementById('partyTurn').textContent=partyPlayers[partyPlayerIndex]+"'s turn";
+ document.getElementById('partyGuess').value='';
+ document.getElementById('partyGuess').disabled=false;
+ document.getElementById('submitGuessBtn').hidden=false;
+ document.getElementById('submitGuessBtn').textContent='Lock in guess';
+ document.getElementById('nextPartyBtn').hidden=true;
+ document.getElementById('partyFeedback').textContent='';
+}
+document.getElementById('startPartyBtn').onclick=()=>{
+ partyPlayers=[document.getElementById('player1Name').value.trim()||'Player 1',document.getElementById('player2Name').value.trim()||'Player 2'];
+ partyScores=[0,0];partyGuesses=[];partyRoundIndex=0;partyPlayerIndex=0;earned=0;partyQuestions=[...partyQuestionBank[current]].sort(()=>Math.random()-.5).slice(0,4);
+ document.getElementById('partySetup').hidden=true;document.getElementById('partyArea').hidden=false;
+ document.getElementById('countrySub').textContent='Capital: '+countries[current].capital+' · Party challenge';
+ renderPartyTurn();
+};
+document.getElementById('submitGuessBtn').onclick=()=>{
+ const input=document.getElementById('partyGuess'),val=Number(input.value);
+ if(input.value.trim()===''||!Number.isFinite(val)){document.getElementById('partyFeedback').textContent='Enter a number first.';return;}
+ partyGuesses[partyPlayerIndex]=val;input.disabled=true;
+ if(partyPlayerIndex===0){
+  partyPlayerIndex=1;document.getElementById('partyTurn').textContent='Pass the device to '+partyPlayers[1]+'.';
+  document.getElementById('partyFeedback').textContent='Guess locked. Keep it secret!';
+  input.disabled=false;input.value='';document.getElementById('submitGuessBtn').textContent='Lock in second guess';
+ }else{
+  const q=partyQuestions[partyRoundIndex],d0=Math.abs(partyGuesses[0]-q.answer),d1=Math.abs(partyGuesses[1]-q.answer);
+  const winnerIndex=d0===d1?-1:(d0<d1?0:1);
+  if(winnerIndex>=0)partyScores[winnerIndex]+=10;
+  const fmt=n=>Number(n).toLocaleString(undefined,{maximumFractionDigits:2});
+  const safe=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const cards=partyPlayers.map((name,i)=>`<div class="party-player-card ${winnerIndex===i?'round-winner':'round-loser'}"><div class="player-name">${winnerIndex===i?'🏆 ROUND WINNER':'— ROUND LOSS'} · ${safe(name)}</div><div class="player-guess">${fmt(partyGuesses[i])} ${safe(q.unit)}</div><div class="player-distance">Off by ${fmt(Math.abs(partyGuesses[i]-q.answer))} ${safe(q.unit)}</div></div>`).join('');
+  const verdict=winnerIndex===-1?'🤝 ROUND DRAW':`🏆 ${safe(partyPlayers[winnerIndex])} WINS THIS ROUND`;
+  const finalMatch = partyRoundIndex===3
+   ? `<div class="party-verdict" style="font-size:26px;margin-top:18px">${partyScores[0]===partyScores[1]?'🤝 MATCH DRAW':partyScores[0]>partyScores[1]?'🏆 '+safe(partyPlayers[0])+' WINS THE MATCH!':'🏆 '+safe(partyPlayers[1])+' WINS THE MATCH!'}</div><div class="party-scoreline">FINAL SCORE · ${safe(partyPlayers[0])} ${partyScores[0]} — ${safe(partyPlayers[1])} ${partyScores[1]}</div>`
+   : '';
+  document.getElementById('partyFeedback').innerHTML=`<div class="party-reveal"><div class="reveal-title">CORRECT ANSWER</div><div class="correct-answer">${fmt(q.answer)} ${safe(q.unit)}</div><div class="party-player-results">${cards}</div><div class="party-verdict">${verdict}</div><div class="party-scoreline">TOTAL SCORE<br>${safe(partyPlayers[0])}: ${partyScores[0]} points &nbsp;|&nbsp; ${safe(partyPlayers[1])}: ${partyScores[1]} points</div><div class="party-explanation">${safe(q.explain)}</div>${finalMatch}</div>`;
+  document.getElementById('submitGuessBtn').hidden=true;
+  document.getElementById('nextPartyBtn').hidden=false;
+  if(partyRoundIndex===3){
+   earned=Math.max(partyScores[0],partyScores[1]);score=earned;scoreEl.textContent=score;
+   document.getElementById('nextPartyBtn').textContent='Choose next country →';
+   document.getElementById('nextPartyBtn').onclick=finishPartyAndReturnToMap;
+  } else {
+   document.getElementById('nextPartyBtn').textContent='Next round →';
+   
+  }
+ }
+};
+
+
+function artFor(theme){
+ const visuals={History:['🏛️','PAST & LEGACY'],Geography:['🧭','LAND & PLACES'],Language:['💬','WORDS & CULTURE'],Currency:['💶','MONEY & TRADE'],River:['🌊','RIVERS & WATERWAYS'],Nature:['🌿','NATURE & WILDLIFE'],Art:['🖼️','ART & CREATIVITY'],Politics:['🏛️','POWER & POLITICS'],Wine:['🍇','FOOD & TERROIR'],Culture:['🎎','CULTURE & TRADITION'],Environment:['🌱','PLANET & ENVIRONMENT'],Archaeology:['🏺','ANCIENT WORLD'],Nature:['🦌','WILD PLANET'],Politics:['⚖️','GOVERNMENT'],Energy:['⚡','ENERGY & INNOVATION'],Language:['🗣️','LANGUAGE'],Wildlife:['🐘','WILDLIFE'],Economy:['📈','ECONOMY'],Food:['🍜','LOCAL FOOD'],Mountain:['🏔️','MOUNTAINS'],Flower:['🌸','BOTANY'],Population:['👥','PEOPLE']};
+ return visuals[theme]||['🌍',theme.toUpperCase()];
+}
+function renderQuestion(){answered=false;const q=questions[qi];document.getElementById('progressBar').style.width=(qi/questions.length*100)+'%';
+document.getElementById('progressText').textContent=`QUESTION ${qi+1} / ${questions.length}`;
+const art=artFor(q[0]);document.getElementById('artEmoji').textContent=art[0];document.getElementById('artCaption').textContent=art[1];document.getElementById('qmeta').textContent=`QUESTION ${qi+1} OF ${questions.length} · ${q[0].toUpperCase()}`;document.getElementById('question').textContent=q[1];document.getElementById('feedback').textContent='';document.getElementById('nextBtn').disabled=false;document.getElementById('nextBtn').textContent=qi===questions.length-1?'See my result →':'Next question →';document.getElementById('answers').innerHTML='';q[2].forEach((a,i)=>{const b=document.createElement('button');b.type='button';b.className='answer';b.textContent=String.fromCharCode(65+i)+'. '+a;b.onclick=()=>choose(i,b);document.getElementById('answers').appendChild(b);});}
+function choose(i,btn){if(answered)return;answered=true;const q=questions[qi],buttons=[...document.querySelectorAll('.answer')];buttons.forEach((b,j)=>{b.disabled=true;if(j===q[3])b.classList.add('correct');});if(i===q[3]){score+=10;earned+=10;document.getElementById('feedback').innerHTML='✅ <b>Correct!</b> '+q[4];}else{btn.classList.add('wrong');document.getElementById('feedback').innerHTML='❌ <b>Not quite.</b> '+q[4];}scoreEl.textContent=score;document.getElementById('nextBtn').disabled=false;}
+const nextButton = document.getElementById('nextBtn');
+nextButton.type = 'button';
+nextButton.onclick = function (event) {
+ if(event) event.preventDefault();
+ if(!questions.length) return;
+ if(qi < questions.length-1){ qi++; renderQuestion(); }
+ else { finish(); }
+};
+function finish(){
+ document.getElementById('modePicker').hidden=true;document.getElementById('partySetup').hidden=true;document.getElementById('partyArea').hidden=true;
+ played.add(current);
+ playedEl.textContent=played.size+' / '+totalCountries;
+ document.getElementById('progressBar').style.width='100%';
+ document.getElementById('questionArea').hidden=true;
+ document.getElementById('result').hidden=false;
+ refreshCountryChoices();
+ const remaining=totalCountries-played.size;
+ document.getElementById('resultText').textContent=`You earned ${earned} points in ${current}. ${remaining===0?'You explored every country in the game — amazing!':'Your previous batch is retired. '+Math.min(10,remaining)+' NEW countries are now available on the world map. '+remaining+' countries remain unexplored.'}`;
+ if(geoLayer)geoLayer.setStyle(styleFeature);
+}
+function finishPartyAndReturnToMap(){
+ finish();
+ document.getElementById('quiz').classList.remove('show');
+ document.getElementById('mapPanel').scrollIntoView({behavior:'smooth',block:'start'});
+}
+document.getElementById('replayBtn').hidden=true;
+document.getElementById('backBtn').onclick=()=>{document.getElementById('quiz').classList.remove('show');document.getElementById('mapPanel').scrollIntoView({behavior:'smooth',block:'start'});};
+</script>
+
+<script>
+// Four adult-level questions per country: three knowledge themes plus food.
+// Every question has exactly four answer choices and one correct answer.
+const adultQuestions = {
+"Belgium":[
+["History","Which 1839 treaty recognised Belgium as an independent and permanently neutral state?",["Treaty of London","Treaty of Utrecht","Treaty of Versailles","Treaty of Paris"],0,"The Treaty of London of 1839 recognised Belgium's independence and neutrality."],
+["Geography","Signal de Botrange, Belgium's highest point, is located in which natural region?",["The Campine","The High Fens","The Ardennes foothills near the Semois","The Flemish coast"],1,"Signal de Botrange lies in the High Fens (Hautes Fagnes/Hoge Venen) in eastern Belgium."],
+["Art","Which Flemish artist painted The Arnolfini Portrait?",["Peter Paul Rubens","Pieter Bruegel the Elder","Jan van Eyck","Anthony van Dyck"],2,"Jan van Eyck painted the celebrated 1434 portrait, now in London's National Gallery."]
+],
+"France":[
+["Politics","What is the name of the lower house of the French Parliament?",["The Senate","The National Assembly","The Constitutional Council","The Council of State"],1,"The National Assembly is the directly elected lower house; the Senate is the upper house."],
+["Geography","Which French overseas department is located in South America?",["Réunion","Martinique","French Guiana","Mayotte"],2,"French Guiana borders Brazil and Suriname and is part of France."],
+["Wine","Sancerre and Pouilly-Fumé are appellations in which French wine region?",["Burgundy","Loire Valley","Bordeaux","Alsace"],1,"Both are in the eastern Loire Valley and are especially known for Sauvignon Blanc."]
+],
+"Japan":[
+["History","Which political transformation beginning in 1868 ended the Tokugawa shogunate?",["Meiji Restoration","Taishō Democracy","Heian Reform","Satsuma Rebellion"],0,"The Meiji Restoration restored imperial rule and accelerated Japan's modernisation."],
+["Geography","Which strait separates the Japanese islands of Honshu and Hokkaido?",["Korea Strait","Tsugaru Strait","Kanmon Strait","La Pérouse Strait"],1,"The Tsugaru Strait separates Honshu from Hokkaido."],
+["Culture","What is kintsugi?",["A method of repairing pottery with lacquer, often highlighted with gold","A style of Japanese garden design","A traditional woodblock printing technique","A form of ceremonial tea preparation"],0,"Kintsugi makes repaired cracks visible rather than concealing them."]
+],
+"Brazil":[
+["History","The Lei Áurea, signed in 1888, did what?",["Abolished slavery in Brazil","Declared Brazil independent","Established the republic","Created the capital Brasília"],0,"The Golden Law (Lei Áurea) abolished slavery in Brazil."],
+["Environment","The Cerrado biome is best described as which ecosystem?",["Tropical savanna with exceptional biodiversity","Temperate conifer forest","Polar tundra","Mediterranean scrubland"],0,"The Cerrado is a vast tropical savanna and a major biodiversity hotspot."],
+["Geography","Which river forms part of the border between Brazil and Paraguay?",["São Francisco","Paraná","Tocantins","Negro"],1,"The Paraná River forms part of the Brazil–Paraguay border and is associated with the Itaipu hydroelectric complex."]
+],
+"Egypt":[
+["Archaeology","Why was the Rosetta Stone crucial to deciphering Egyptian hieroglyphs?",["It contained the same decree in three scripts","It included a complete list of pharaohs","It mapped the pyramids at Giza","It recorded the construction of the Suez Canal"],0,"The stone carries the same decree in hieroglyphic, Demotic and Ancient Greek."],
+["Geography","Which canal links the Mediterranean Sea with the Red Sea?",["Panama Canal","Kiel Canal","Suez Canal","Corinth Canal"],2,"The Suez Canal is a major shipping route between Europe and Asia."],
+["History","Which pharaoh's tomb was discovered largely intact by Howard Carter in 1922?",["Ramses II","Tutankhamun","Khufu","Akhenaten"],1,"The discovery of Tutankhamun's tomb in the Valley of the Kings became a landmark archaeological event."]
+],
+"Canada":[
+["Politics","Which 1982 constitutional change patriated Canada's constitution and included the Charter of Rights and Freedoms?",["Constitution Act, 1982","Quebec Act","British North America Act, 1867","Statute of Westminster, 1931"],0,"The Constitution Act, 1982 patriated the constitution and included the Canadian Charter of Rights and Freedoms."],
+["Geography","Which Canadian lake is the largest entirely within Canada by surface area?",["Great Bear Lake","Lake Winnipeg","Great Slave Lake","Lake Athabasca"],0,"Great Bear Lake in the Northwest Territories is the largest lake wholly within Canada."],
+["Nature","The Bay of Fundy is internationally known for which natural phenomenon?",["Exceptionally high tidal ranges","The world's largest coral reef","A permanent freshwater ice sheet","The highest waterfall in North America"],0,"The funnel-shaped Bay of Fundy experiences some of the world's highest tides."]
+],
+"Australia":[
+["History","The 1967 Australian referendum changed the Constitution in relation to which people?",["Aboriginal Australians","Convicts transported from Britain","Post-war European migrants","Pacific Island labourers"],0,"The referendum changed provisions concerning Aboriginal people, including census counting and Commonwealth law-making powers."],
+["Geography","Which Australian external territory is famous for its annual red crab migration?",["Norfolk Island","Christmas Island","Lord Howe Island","Cocos (Keeling) Islands"],1,"Christmas Island in the Indian Ocean is famous for the mass migration of red crabs."],
+["Environment","What is the Great Artesian Basin?",["A vast underground water-bearing sedimentary basin","The world's largest coral reef","A chain of active volcanoes","A seasonal river delta"],0,"The Great Artesian Basin is one of the world's largest groundwater systems, underlying much of inland Australia."]
+],
+"India":[
+["History","The ancient centre of learning at Nalanda was located in which present-day Indian state?",["Bihar","Gujarat","Kerala","Punjab"],0,"Nalanda was a renowned ancient centre of learning in present-day Bihar."],
+["Geography","Which Indian state has the longest coastline?",["Gujarat","Tamil Nadu","Andhra Pradesh","Maharashtra"],0,"Gujarat has the longest coastline of any Indian state."],
+["Culture","Kathakali, the highly stylised dance-drama tradition, originated in which Indian state?",["Odisha","Kerala","Assam","Manipur"],1,"Kathakali developed in Kerala and is known for elaborate costumes, makeup and expressive gestures."]
+],
+"Norway":[
+["Energy","What is unusual about Norway's domestic electricity generation despite being a major oil and gas exporter?",["It is dominated by hydropower","It is almost entirely generated by coal","It relies mainly on nuclear power","It imports nearly all its electricity"],0,"Hydropower provides the great majority of Norway's domestic electricity."],
+["Geography","Which Norwegian archipelago is governed under the special 1920 treaty commonly called the Svalbard Treaty?",["Lofoten","Svalbard","Vesterålen","Jan Mayen"],1,"The treaty recognises Norwegian sovereignty over Svalbard while granting certain rights to nationals of signatory states."],
+["Language","What is Nynorsk in Norway?",["One of the two official written standards of Norwegian","A separate Sami language","A dialect spoken only in northern Sweden","An obsolete Viking-era alphabet"],0,"Bokmål and Nynorsk are the two official written standards of Norwegian."]
+],
+"Kenya":[
+["Geography","The Great Rift Valley in Kenya forms part of which larger geological system?",["East African Rift System","Mid-Atlantic Ridge","Alpine-Himalayan belt","San Andreas Fault"],0,"The East African Rift is an active continental rift system extending through eastern Africa."],
+["Wildlife","The annual wildebeest migration between Tanzania's Serengeti and Kenya's Maasai Mara is driven primarily by what?",["Seasonal rainfall and the search for fresh grazing","A fixed lunar calendar","The annual change in ocean currents","The migration of elephants"],0,"The herds move in response to rainfall, fresh grass and water availability."],
+["Economy","Which horticultural product is a major Kenyan export to international markets, particularly Europe?",["Cut flowers, especially roses","Olive oil","Maple syrup","Cranberries"],0,"Kenya is a major exporter of cut flowers, including roses."]
+]
+};
+// Add one country-specific food question to each country's three existing themes.
+adultQuestions["Belgium"].push(["Food", "Which Belgian dish is traditionally made by slowly braising beef and onions in Belgian beer?", ["Waterzooi", "Carbonnade flamande (stoofvlees)", "Vol-au-vent", "Paling in 't groen"], 1, "Carbonnade flamande, or stoofvlees, is a beer-braised beef stew often served with fries."]);
+adultQuestions["France"].push(["Food", "Which traditional French dish from the southwest is a slow-cooked casserole built around white beans and meats such as duck confit or sausage?", ["Bouillabaisse", "Cassoulet", "Ratatouille", "Quiche Lorraine"], 1, "Cassoulet is a rich slow-cooked bean casserole associated with Languedoc, especially Castelnaudary and nearby towns."]);
+adultQuestions["Japan"].push(["Food", "In Japanese cuisine, what does the term 'umami' describe?", ["A fifth basic taste often described as savoury", "A method of fermenting rice", "A type of seaweed used only in desserts", "The crisp texture of tempura"], 0, "Umami is the savoury taste associated with compounds such as glutamate, found in foods including kombu, mushrooms and aged cheese."]);
+adultQuestions["Brazil"].push(["Food", "Moqueca, a well-known Brazilian fish stew, is especially associated with which two coastal states and their distinct styles?", ["Bahia and Espírito Santo", "São Paulo and Paraná", "Amazonas and Acre", "Minas Gerais and Goiás"], 0, "Bahian moqueca often uses coconut milk and dendê (palm) oil, while Espírito Santo's version is typically prepared without them."]);
+adultQuestions["Egypt"].push(["Food", "Koshari, a popular Egyptian street food, is best described as a combination of which ingredients?", ["Rice, lentils, pasta and chickpeas", "Lamb, bulgur and yoghurt", "Fish, tahini and flatbread", "Fava beans, eggs and spinach"], 0, "Koshari combines rice, lentils, pasta and chickpeas, usually topped with spiced tomato sauce and crispy onions."]);
+adultQuestions["Canada"].push(["Food", "What gives a traditional Quebec poutine its characteristic combination?", ["Fries, cheese curds and hot gravy", "Mashed potatoes, cheddar and cream", "Fried fish, vinegar and malt", "Roasted potatoes, maple syrup and bacon"], 0, "Classic poutine combines French fries, fresh cheese curds and hot gravy."]);
+adultQuestions["Australia"].push(["Food", "A classic lamington is a sponge cake traditionally coated in what?", ["Chocolate icing and desiccated coconut", "Lemon curd and toasted almonds", "Caramel and crushed peanuts", "Raspberry jam and icing sugar"], 0, "Lamingtons are squares of sponge cake dipped in chocolate icing and rolled in desiccated coconut."]);
+adultQuestions["India"].push(["Food", "Hyderabadi biryani is traditionally distinguished by which cooking approach?", ["Rice and marinated meat are layered and cooked together, often by dum", "Rice is boiled in coconut milk and served with raw fish", "Lentils are fermented overnight and steamed in leaves", "Flatbread is stuffed with spiced potatoes and deep-fried"], 0, "In the dum style, layers of partially cooked rice and marinated meat finish cooking together in a sealed pot."]);
+adultQuestions["Norway"].push(["Food", "What is lutefisk traditionally made from?", ["Dried whitefish rehydrated and treated with lye", "Fresh salmon cured in salt and dill", "Fermented herring packed in barrels", "Cod roe smoked over juniper"], 0, "Lutefisk is traditionally dried whitefish, often stockfish, rehydrated and treated with lye before careful preparation."]);
+adultQuestions["Kenya"].push(["Food", "Ugali, a staple served with many Kenyan meals, is primarily made by cooking which ingredient with water?", ["Maize flour", "Cassava leaves", "Sorghum beer", "Ground millet and coconut milk"], 0, "Ugali is a firm maize-meal porridge commonly eaten with vegetables, meat, fish or stews."]);
+for (const [country, qs] of Object.entries(adultQuestions)) {
+  if (qs.length !== 4 || qs.some(q => !Array.isArray(q[2]) || q[2].length !== 4 || q[3] < 0 || q[3] > 3)) {
+    throw new Error(`Invalid question bank for ${country}: each country needs 4 questions, each with exactly 4 choices.`);
+  }
+  countries[country].qs = qs;
+}
+</script>
+
+
+
+
+
+<script>
+// AtlasPlay release validation: every country has 4 questions per country,
+// exactly 4 options and one valid answer index per question.
+for (const [country, data] of Object.entries(countries)) {
+  if (!Array.isArray(data.qs) || data.qs.length < 4) {
+    throw new Error(`AtlasPlay data error: ${country} must have exactly four questions.`);
+  }
+  for (const q of data.qs) {
+    if (!Array.isArray(q[2]) || q[2].length !== 4 || !Number.isInteger(q[3]) || q[3] < 0 || q[3] > 3) {
+      throw new Error(`AtlasPlay data error: ${country} has a question without exactly four answer choices.`);
+    }
+  }
+}
+</script>
+
+<script>
+const languageFunQuestions={
+ "Belgium":[["Language","In Dutch, what does “gezellig” most closely mean?",["Cosy, convivial and pleasantly sociable","Very expensive","Extremely fast","A little angry"],0,"Gezellig describes a warm, cosy, convivial atmosphere."]],
+ "France":[["Language","In French, what does “Bon courage!” mean?",["Good luck / stay strong","Good morning","Enjoy your meal","See you tomorrow"],0,"Bon courage is an encouraging wish: good luck or hang in there."]],
+ "Japan":[["Language","In Japanese, what does “いただきます (Itadakimasu)” express before a meal?",["Gratitude before eating","A request for the bill","Good night","Welcome home"],0,"Itadakimasu expresses gratitude for the food and everyone involved in bringing it to the table."]],
+ "Brazil":[["Language","In Brazilian Portuguese, what does “saudade” describe?",["A deep longing or nostalgic missing","A spicy dish","A football tactic","A type of dance shoe"],0,"Saudade is a feeling of longing or nostalgia."]],
+ "Egypt":[["Language","In Arabic, what does “shukran” mean?",["Thank you","Hello","Goodbye","Please sit"],0,"Shukran means thank you in Arabic."]],
+ "India":[["Language","In Hindi, what does “नमस्ते (Namaste)” commonly mean?",["Hello / I greet you respectfully","Good appetite","Where is the station?","Happy birthday"],0,"Namaste is a respectful greeting."]],
+ "Italy":[["Language","In Italian, what does “piano piano” mean?",["Slowly, gently / take it easy","Very loudly","Without paying","Until tomorrow"],0,"Piano piano means slowly or gently; take it step by step."]],
+ "Mexico":[["Language","In informal Mexican Spanish, what does “¿Qué onda?” mean?",["What's up?","Where is the train?","How much does it cost?","Good night"],0,"¿Qué onda? is a casual greeting similar to “What's up?”."]],
+ "Thailand":[["Language","In Thai, what does “sawasdee” mean?",["Hello","Thank you","Delicious","Goodbye forever"],0,"Sawasdee is a common Thai greeting."]],
+ "Morocco":[["Language","In Moroccan Arabic (Darija), what does “salam” mean?",["Peace / hello","Water","Market","Tomorrow"],0,"Salam means peace and is commonly used as a greeting."]]
+};
+for(const [country,extra] of Object.entries(languageFunQuestions)){if(countries[country])countries[country].qs.push(...extra);}
+</script>
+</body></html>
