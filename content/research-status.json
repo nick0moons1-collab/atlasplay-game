@@ -1,0 +1,1196 @@
+{
+  "schemaVersion": 1,
+  "scopeCountries": 195,
+  "approvedQuestionTargetPerCountry": 12,
+  "targetQuestions": 2340,
+  "workbook": {
+    "file": "AtlasPlay_195_Countries_English_Research.xlsx",
+    "firstPassDrafts": 780,
+    "optionalDrafts": 622,
+    "individuallyWrittenAndSourceReviewed": 42,
+    "unreviewedFirstPassDrafts": 738
+  },
+  "counts": {
+    "countriesWithAtLeastOneReviewedQuestion": 34,
+    "questionsIndividuallyReviewed": 42,
+    "questionsNeededToReachTarget": 2298
+  },
+  "countries": [
+    {
+      "country": "Afghanistan",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Albania",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Algeria",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Andorra",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Angola",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Antigua and Barbuda",
+      "reviewedQuestions": 1,
+      "target": 12,
+      "status": "partial"
+    },
+    {
+      "country": "Argentina",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Armenia",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Australia",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Austria",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Azerbaijan",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Bahamas",
+      "reviewedQuestions": 1,
+      "target": 12,
+      "status": "partial"
+    },
+    {
+      "country": "Bahrain",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Bangladesh",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Barbados",
+      "reviewedQuestions": 1,
+      "target": 12,
+      "status": "partial"
+    },
+    {
+      "country": "Belarus",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Belgium",
+      "reviewedQuestions": 1,
+      "target": 12,
+      "status": "partial"
+    },
+    {
+      "country": "Belize",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Benin",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Bhutan",
+      "reviewedQuestions": 1,
+      "target": 12,
+      "status": "partial"
+    },
+    {
+      "country": "Bolivia",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Bosnia and Herzegovina",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Botswana",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Brazil",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Brunei",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Bulgaria",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Burkina Faso",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Burundi",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Cabo Verde",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Cambodia",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Cameroon",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Canada",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Central African Republic",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Chad",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Chile",
+      "reviewedQuestions": 1,
+      "target": 12,
+      "status": "partial"
+    },
+    {
+      "country": "China",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Colombia",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Comoros",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Costa Rica",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Croatia",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Cuba",
+      "reviewedQuestions": 1,
+      "target": 12,
+      "status": "partial"
+    },
+    {
+      "country": "Cyprus",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Czechia",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Côte d’Ivoire",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "DR Congo",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Denmark",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Djibouti",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Dominica",
+      "reviewedQuestions": 4,
+      "target": 12,
+      "status": "partial"
+    },
+    {
+      "country": "Dominican Republic",
+      "reviewedQuestions": 1,
+      "target": 12,
+      "status": "partial"
+    },
+    {
+      "country": "Ecuador",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Egypt",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "El Salvador",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Equatorial Guinea",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Eritrea",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Estonia",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Eswatini",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Ethiopia",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Fiji",
+      "reviewedQuestions": 1,
+      "target": 12,
+      "status": "partial"
+    },
+    {
+      "country": "Finland",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "France",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Gabon",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Gambia",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Georgia",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Germany",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Ghana",
+      "reviewedQuestions": 4,
+      "target": 12,
+      "status": "partial"
+    },
+    {
+      "country": "Greece",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Grenada",
+      "reviewedQuestions": 1,
+      "target": 12,
+      "status": "partial"
+    },
+    {
+      "country": "Guatemala",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Guinea",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Guinea-Bissau",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Guyana",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Haiti",
+      "reviewedQuestions": 1,
+      "target": 12,
+      "status": "partial"
+    },
+    {
+      "country": "Honduras",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Hungary",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Iceland",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "India",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Indonesia",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Iran",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Iraq",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Ireland",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Israel",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Italy",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Jamaica",
+      "reviewedQuestions": 1,
+      "target": 12,
+      "status": "partial"
+    },
+    {
+      "country": "Japan",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Jordan",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Kazakhstan",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Kenya",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Kiribati",
+      "reviewedQuestions": 1,
+      "target": 12,
+      "status": "partial"
+    },
+    {
+      "country": "Kuwait",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Kyrgyzstan",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Laos",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Latvia",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Lebanon",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Lesotho",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Liberia",
+      "reviewedQuestions": 1,
+      "target": 12,
+      "status": "partial"
+    },
+    {
+      "country": "Libya",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Liechtenstein",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Lithuania",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Luxembourg",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Madagascar",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Malawi",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Malaysia",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Maldives",
+      "reviewedQuestions": 1,
+      "target": 12,
+      "status": "partial"
+    },
+    {
+      "country": "Mali",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Malta",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Marshall Islands",
+      "reviewedQuestions": 1,
+      "target": 12,
+      "status": "partial"
+    },
+    {
+      "country": "Mauritania",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Mauritius",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Mexico",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Micronesia",
+      "reviewedQuestions": 1,
+      "target": 12,
+      "status": "partial"
+    },
+    {
+      "country": "Moldova",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Monaco",
+      "reviewedQuestions": 1,
+      "target": 12,
+      "status": "partial"
+    },
+    {
+      "country": "Mongolia",
+      "reviewedQuestions": 1,
+      "target": 12,
+      "status": "partial"
+    },
+    {
+      "country": "Montenegro",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Morocco",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Mozambique",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Myanmar",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Namibia",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Nauru",
+      "reviewedQuestions": 1,
+      "target": 12,
+      "status": "partial"
+    },
+    {
+      "country": "Nepal",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Netherlands",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "New Zealand",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Nicaragua",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Niger",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Nigeria",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "North Korea",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "North Macedonia",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Norway",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Oman",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Pakistan",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Palau",
+      "reviewedQuestions": 1,
+      "target": 12,
+      "status": "partial"
+    },
+    {
+      "country": "Palestine",
+      "reviewedQuestions": 1,
+      "target": 12,
+      "status": "partial"
+    },
+    {
+      "country": "Panama",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Papua New Guinea",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Paraguay",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Peru",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Philippines",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Poland",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Portugal",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Qatar",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Republic of the Congo",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Romania",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Russia",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Rwanda",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Saint Kitts and Nevis",
+      "reviewedQuestions": 1,
+      "target": 12,
+      "status": "partial"
+    },
+    {
+      "country": "Saint Lucia",
+      "reviewedQuestions": 1,
+      "target": 12,
+      "status": "partial"
+    },
+    {
+      "country": "Saint Vincent and the Grenadines",
+      "reviewedQuestions": 1,
+      "target": 12,
+      "status": "partial"
+    },
+    {
+      "country": "Samoa",
+      "reviewedQuestions": 1,
+      "target": 12,
+      "status": "partial"
+    },
+    {
+      "country": "San Marino",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Saudi Arabia",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Senegal",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Serbia",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Seychelles",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Sierra Leone",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Singapore",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Slovakia",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Slovenia",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Solomon Islands",
+      "reviewedQuestions": 1,
+      "target": 12,
+      "status": "partial"
+    },
+    {
+      "country": "Somalia",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "South Africa",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "South Korea",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "South Sudan",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Spain",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Sri Lanka",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Sudan",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Suriname",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Sweden",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Switzerland",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Syria",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "São Tomé and Príncipe",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Tajikistan",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Tanzania",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Thailand",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Timor-Leste",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Togo",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Tonga",
+      "reviewedQuestions": 1,
+      "target": 12,
+      "status": "partial"
+    },
+    {
+      "country": "Trinidad and Tobago",
+      "reviewedQuestions": 1,
+      "target": 12,
+      "status": "partial"
+    },
+    {
+      "country": "Tunisia",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Turkey",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Turkmenistan",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Tuvalu",
+      "reviewedQuestions": 1,
+      "target": 12,
+      "status": "partial"
+    },
+    {
+      "country": "Uganda",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Ukraine",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "United Arab Emirates",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "United Kingdom",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "United States",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Uruguay",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Uzbekistan",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Vanuatu",
+      "reviewedQuestions": 1,
+      "target": 12,
+      "status": "partial"
+    },
+    {
+      "country": "Vatican City",
+      "reviewedQuestions": 3,
+      "target": 12,
+      "status": "partial"
+    },
+    {
+      "country": "Venezuela",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Vietnam",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Yemen",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Zambia",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    },
+    {
+      "country": "Zimbabwe",
+      "reviewedQuestions": 0,
+      "target": 12,
+      "status": "not_reviewed"
+    }
+  ],
+  "rules": [
+    "Workbook rows marked Dataset draft · editor review needed are research leads, not approved quiz content.",
+    "A question is approved only after individual answer verification, four plausible choices, exactly one defensible answer, explanatory feedback, a direct English source, and duplicate-fact review.",
+    "All 195 countries remain in scope throughout the project; work may be delivered in batches but the scope must never shrink.",
+    "Do not count draft rows toward approved coverage."
+  ]
+}
