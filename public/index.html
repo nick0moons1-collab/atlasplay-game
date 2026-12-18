@@ -498,13 +498,7 @@ function renderCountryChoiceButtons(){
   : 'You have explored every available country. Amazing journey!';
 }
 function refreshCountryChoices(){
- // Retire the entire previous 10-country batch after the player completes
- // one country from it. The other nine are no longer selectable or eligible.
- chosen.forEach(name=>retired.add(name));
- const remaining=Object.keys(countries).filter(name=>!played.has(name)&&!retired.has(name));
- const shuffled=remaining.map(name=>({name,sort:Math.random()})).sort((a,b)=>a.sort-b.sort);
- const next=shuffled.slice(0,10).map(x=>x.name);
- chosen.clear(); next.forEach(name=>chosen.add(name));
+ // Keep the original ten countries available; only completed countries are removed.
  renderCountryChoiceButtons();
  if(geoLayer)geoLayer.setStyle(styleFeature);
 }
