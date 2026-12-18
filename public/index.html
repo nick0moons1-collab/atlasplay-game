@@ -665,7 +665,10 @@ document.getElementById('knowledgeModeBtn').onclick=()=>{
  document.getElementById('questionArea').hidden=false;
  document.getElementById('countrySub').textContent='Capital: '+countries[current].capital+' · 4 questions';
  const source=current==='Belgium'?belgiumSoloPilot:countries[current].qs;
- questions=shuffled(source).slice(0,4).map(q=>{
+ const mixed=shuffled(source),distinct=[],remaining=[];
+ const seenThemes=new Set();
+ mixed.forEach(q=>{const key=String(q[0]||'').toLowerCase();if(!seenThemes.has(key)&&distinct.length<4){seenThemes.add(key);distinct.push(q);}else remaining.push(q);});
+ questions=[...distinct,...remaining].slice(0,4).map(q=>{
   const order=shuffled(q[2].map((_,i)=>i));
   return [q[0],q[1],order.map(i=>q[2][i]),order.indexOf(q[3]),q[4],q[5]||null,q[6]||null];
  });
