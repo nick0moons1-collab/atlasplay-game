@@ -65,7 +65,7 @@ button.primary{background:linear-gradient(110deg,#3ed5ce,#8c8cff);color:#071522;
 .party-player-card .player-guess{font-size:24px;font-weight:900;margin:6px 0}
 .party-player-card .player-distance{font-size:13px;color:#43556a}
 .party-verdict{font-size:22px;font-weight:950;margin-top:16px;padding:13px;border-radius:12px;background:#102d45;color:#fff;text-align:center}
-.party-scoreline{font-size:16px;font-weight:850;margin-top:10px;text-align:center;color:#14243a}
+.party-scoreline{font-size:16px;font-weight:850;margin-top:10px;text-align:center;color:#14243a}\n.party-reveal .party-scoreline{color:#14243a!important}
 .party-explanation{font-size:14px;line-height:1.5;color:#354b61;margin-top:12px}
 #partyFeedback{margin-top:12px}
 @media(max-width:420px){.party-player-results{grid-template-columns:1fr}}
@@ -644,6 +644,26 @@ document.getElementById('startPartyBtn').onclick=()=>{
  document.getElementById('countrySub').textContent='Capital: '+countries[current].capital+' · Party challenge';
  renderPartyTurn();
 };
+let partyAdvanceLocked=false;
+document.getElementById('nextPartyBtn').onclick=()=>{
+ if(partyAdvanceLocked)return;
+ partyAdvanceLocked=true;
+ const button=document.getElementById('nextPartyBtn');
+ button.disabled=true;
+ if(partyRoundIndex<3){
+  partyRoundIndex++;
+  partyPlayerIndex=0;
+  partyGuesses=[];
+  renderPartyTurn();
+  button.disabled=false;
+  partyAdvanceLocked=false;
+ }else{
+  button.hidden=true;
+  finishPartyAndReturnToMap();
+  button.disabled=false;
+  partyAdvanceLocked=false;
+ }
+};
 document.getElementById('submitGuessBtn').onclick=()=>{
  const input=document.getElementById('partyGuess'),val=Number(input.value);
  if(input.value.trim()===''||!Number.isFinite(val)){document.getElementById('partyFeedback').textContent='Enter a number first.';return;}
@@ -668,7 +688,7 @@ document.getElementById('submitGuessBtn').onclick=()=>{
   document.getElementById('nextPartyBtn').hidden=false;
   if(partyRoundIndex===3){
    earned=Math.max(partyScores[0],partyScores[1]);score=earned;scoreEl.textContent=score;
-   document.getElementById('nextPartyBtn').textContent='Choose next country →';
+   document.getElementById('nextPartyBtn').textContent='Play another country →';
    document.getElementById('nextPartyBtn').onclick=finishPartyAndReturnToMap;
   } else {
    document.getElementById('nextPartyBtn').textContent='Next round →';
@@ -708,9 +728,21 @@ function finish(){
  if(geoLayer)geoLayer.setStyle(styleFeature);
 }
 function finishPartyAndReturnToMap(){
- finish();
+ // Party matches do not mark a country as completed in Knowledge Quiz progress.
+ document.getElementById('partyArea').hidden=true;
+ document.getElementById('partySetup').hidden=true;
+ document.getElementById('questionArea').hidden=true;
+ document.getElementById('result').hidden=true;
+ document.getElementById('modePicker').hidden=true;
  document.getElementById('quiz').classList.remove('show');
- document.getElementById('mapPanel').scrollIntoView({behavior:'smooth',block:'start'});
+ selectedMode='party';
+ document.querySelectorAll('.mode-option').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode==='party')));
+ const pill=document.getElementById('modeSelectedPill');
+ if(pill)pill.textContent='Selected: Party Mode';
+ const mapPanel=document.getElementById('mapPanel');
+ mapPanel.hidden=false;mapPanel.setAttribute('aria-hidden','false');
+ mapPanel.scrollIntoView({behavior:'smooth',block:'start'});
+ if(typeof atlasLeafletMap!=='undefined'&&atlasLeafletMap)requestAnimationFrame(()=>atlasLeafletMap.invalidateSize(true));
 }
 document.getElementById('replayBtn').hidden=true;
 document.getElementById('backBtn').onclick=()=>{document.getElementById('quiz').classList.remove('show');document.getElementById('mapPanel').scrollIntoView({behavior:'smooth',block:'start'});};
