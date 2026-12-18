@@ -527,7 +527,7 @@ document.querySelectorAll('.mode-option').forEach(button=>{
   renderCountryChoiceButtons();
   document.getElementById('destinationHint').textContent='Mode selected: '+names[selectedMode]+'. Choose one of the 10 highlighted countries.';
   mapPanel.scrollIntoView({behavior:'smooth',block:'start'});
-  if(typeof map!=='undefined')requestAnimationFrame(()=>map.invalidateSize());
+  if(atlasLeafletMap)requestAnimationFrame(()=>atlasLeafletMap.invalidateSize(true));
  });
 });
 let atlasLeafletMap;
@@ -538,7 +538,7 @@ try{
 }catch(mapInitError){console.warn('AtlasPlay atlasLeafletMap unavailable; country list remains usable.',mapInitError);}
 const totalCountries=Object.keys(countries).length;
 function renderCountryChoiceButtons(){
- const next=[...chosen].filter(name=>!played.has(name)&&!retired.has(name));
+ const next=[...chosen].filter(name=>!retired.has(name));
  const choices=document.getElementById('countryChoices');
  choices.innerHTML='';
  next.forEach(name=>{
@@ -548,10 +548,10 @@ function renderCountryChoiceButtons(){
   button.onclick=()=>startCountry(name);
   choices.appendChild(button);
  });
- document.getElementById('destinationCount').textContent=`🌐 ${next.length} ${next.length===1?'country':'countries'} to discover`;
+ document.getElementById('destinationCount').textContent=`🌐 ${next.filter(name=>!played.has(name)).length} to discover · ${played.size} completed`;
  document.getElementById('destinationHint').textContent=next.length
-  ? 'Choose a country below or tap its highlighted area on the world map.'
-  : 'You have explored every available country. Amazing journey!';
+  ? 'Choose any country below or tap its highlighted area. Green countries are completed; you can replay them.'
+  : 'No countries are currently available.';
 }
 function refreshCountryChoices(){
  // Keep the original ten countries available; only completed countries are removed.
@@ -576,7 +576,7 @@ function onEach(f,layer){
   mouseover:e=>{if(chosen.has(name)&&!played.has(name))e.target.setStyle({fillColor:'#ffe09a',color:'#a96508',weight:3,fillOpacity:.95});},
   mouseout:e=>geoLayer.resetStyle(e.target),
   click:()=>{
-   if(!chosen.has(name)||played.has(name)||retired.has(name))return;
+   if(!chosen.has(name)||retired.has(name))return;
    atlasLeafletMap.flyToBounds(layer.getBounds(),{padding:[35,35],duration:0.8,maxZoom:5});
    setTimeout(()=>startCountry(name),450);
   }
@@ -588,7 +588,7 @@ fetch('https://cdn.jsdelivr.net/gh/datasets/geo-countries@master/data/countries.
 // Mode selection is registered before atlasLeafletMap setup so it remains responsive if the world map library fails.
 function startCountry(name){
  if(window.atlasSelectedMode)selectedMode=window.atlasSelectedMode;
- if(!countries[name]||!chosen.has(name)||played.has(name)||retired.has(name))return;
+ if(!countries[name]||!chosen.has(name)||retired.has(name))return;
  if(!selectedMode){
   document.getElementById('modeNotice').textContent='Choose a game mode above before selecting a country.';
   document.querySelector('.mode-select-panel').scrollIntoView({behavior:'smooth',block:'center'});
