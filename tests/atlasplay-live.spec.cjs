@@ -61,6 +61,21 @@ async function knowledgeRound(page){
  await page.locator('#result').waitFor({state:'visible'});
  if(!(await page.locator('#resultText').innerText()).includes('points'))throw new Error('Result score missing');
 }
+function contrastRatio(a,b){
+ const rgb=v=>v.match(/\d+/g).slice(0,3).map(n=>{let c=Number(n)/255;return c<=0.04045?c/12.92:Math.pow((c+0.055)/1.055,2.4);});
+ const x=rgb(a),y=rgb(b),lum=z=>0.2126*z[0]+0.7152*z[1]+0.0722*z[2];
+ const l1=lum(x),l2=lum(y);return (Math.max(l1,l2)+0.05)/(Math.min(l1,l2)+0.05);
+}
+async function assertPartyContrast(page){
+ const v=await page.evaluate(()=>{
+  const score=document.querySelector('#partyFeedback .party-scoreline');
+  const reveal=document.querySelector('#partyFeedback .party-reveal');
+  const question=document.querySelector('#partyQuestion');
+  return {scoreColor:score&&getComputedStyle(score).color,revealBg:reveal&&getComputedStyle(reveal).backgroundColor,questionColor:getComputedStyle(question).color};
+ });
+ if(!v.scoreColor||contrastRatio(v.scoreColor,v.revealBg)<4.5)throw new Error('Party score contrast below 4.5:1: '+JSON.stringify(v));
+ if(contrastRatio(v.questionColor,'rgb(16, 45, 69)')<4.5)throw new Error('Party question contrast below 4.5:1: '+JSON.stringify(v));
+}
 async function enterGuess(page,value,viaEnter){
  const input=page.locator('#partyGuess');
  await input.fill(String(value));
@@ -81,6 +96,7 @@ async function partyRound(page,round,firstEnter,secondEnter){
  const reveal=await page.locator('#partyFeedback').innerText();
  if(!reveal.includes('4')||!reveal.includes('42'))throw new Error('Both guesses not revealed');
  if(!reveal.includes('TOTAL SCORE'))throw new Error('Running score missing');
+ await assertPartyContrast(page);
  if(round<4){
   const next=page.locator('#nextPartyBtn');
   await next.waitFor({state:'visible'});
