@@ -69,6 +69,15 @@ button.primary{background:linear-gradient(110deg,#3ed5ce,#8c8cff);color:#071522;
 .party-explanation{font-size:14px;line-height:1.5;color:#354b61;margin-top:12px}
 #partyFeedback{margin-top:12px}
 @media(max-width:420px){.party-player-results{grid-template-columns:1fr}}
+
+#mixArea{background:linear-gradient(145deg,#102d45,#17233b 65%,#24385a);border:2px solid #62e7df;box-shadow:0 12px 32px rgba(0,0,0,.28);padding:clamp(18px,4vw,30px)}
+#mixArea h2{font-size:clamp(23px,5vw,34px);line-height:1.2;margin:14px 0}
+#mixPhoto{display:block;min-height:180px;background:#1a304a}
+#mixArea .answers{display:grid;gap:10px}
+#mixArea .answer{width:100%;text-align:left}
+#mixArea .mix-correct{background:#d9f8e9!important;color:#075b42!important;border:2px solid #0a9c67!important}
+#mixArea .mix-wrong{background:#ffebeb!important;color:#8b1e2b!important;border:2px solid #e35b65!important}
+#mixArea input{background:#fff;color:#15243a;border:2px solid #b8c8d9}
 </style>
 </head>
 <body>
@@ -83,6 +92,7 @@ button.primary{background:linear-gradient(110deg,#3ed5ce,#8c8cff);color:#071522;
   <h2>Choose your game mode</h2><p>Choose before the first question. Every question is about the country you selected.</p>
   <button type="button" class="primary" id="knowledgeModeBtn">🧠 Knowledge quiz · Multiple choice</button>
   <button type="button" class="primary" id="partyModeBtn">🎉 Party guessing · Closest answer wins</button>
+  <button type="button" class="primary" id="mixModeBtn">🌍 Explorer Mix · Knowledge, language, photo & estimation</button>
  </div>
  <div id="partySetup" class="mode-picker" hidden>
   <h2>Who's playing?</h2><p>Pass the device between two players.</p>
@@ -98,7 +108,8 @@ button.primary{background:linear-gradient(110deg,#3ed5ce,#8c8cff);color:#071522;
   <p id="partyFeedback" aria-live="polite"></p>
   <button type="button" class="primary" id="nextPartyBtn" hidden>Next round →</button>
  </div>
- <div id="questionArea">
+ <div id="mixArea" class="mode-picker" hidden><div class="qmeta" id="mixMeta"></div><div id="mixPhotoWrap" hidden><img id="mixPhoto" alt="A visual clue from the selected country" style="width:100%;max-height:300px;object-fit:cover;border-radius:16px;margin:12px 0"><p id="mixPhotoCaption" class="note"></p></div><h2 id="mixQuestion"></h2><p id="mixPrompt" class="note"></p><div id="mixAnswers" class="answers"></div><div id="mixEstimateWrap" hidden><label>Your estimate <input id="mixEstimate" type="number" inputmode="decimal" style="width:100%;padding:14px;border-radius:12px;font-size:20px;margin:10px 0"></label><button type="button" class="primary" id="mixSubmitEstimate">Lock in estimate</button></div><div id="mixFeedback" class="feedback" aria-live="polite"></div><button type="button" class="primary" id="mixNextBtn" hidden>Next challenge →</button></div>
+<div id="questionArea">
   <div class="quizgrid">
    <div class="quizcopy">
     <div class="qmeta" id="qmeta"></div><p class="question" id="question"></p>
@@ -517,4 +528,82 @@ const languageFunQuestions={
 };
 for(const [country,extra] of Object.entries(languageFunQuestions)){if(countries[country])countries[country].qs.push(...extra);}
 </script>
+
+<script>
+(()=>{
+const photoClues={
+"Belgium":{tags:"Brussels Grand Place Belgium",q:"Which famous Belgian city square is shown?",a:["Grand-Place in Brussels","Place Stanislas","Dam Square","Old Market Square"],correct:0,why:"The Grand-Place is Brussels' historic central square."},
+"France":{tags:"Eiffel Tower Paris France",q:"Which landmark is pictured?",a:["Eiffel Tower","Arc de Triomphe","Mont Saint-Michel","Louvre Pyramid"],correct:0,why:"The Eiffel Tower stands in Paris."},
+"Japan":{tags:"Mount Fuji Japan",q:"Which iconic Japanese mountain is pictured?",a:["Mount Fuji","Mount Aso","Mount Haku","Mount Tate"],correct:0,why:"Mount Fuji is Japan's highest mountain and a national symbol."},
+"Brazil":{tags:"Christ Redeemer Rio de Janeiro Brazil",q:"Which landmark overlooks Rio de Janeiro?",a:["Christ the Redeemer","Machu Picchu","Angel of the North","Statue of Liberty"],correct:0,why:"Christ the Redeemer overlooks Rio de Janeiro from Mount Corcovado."},
+"Egypt":{tags:"Great Pyramid Giza Egypt",q:"Which ancient structure is pictured?",a:["Great Pyramid of Giza","Temple of Karnak","Abu Simbel","Library of Alexandria"],correct:0,why:"The Great Pyramid of Giza is the largest pyramid at the Giza complex."},
+"Canada":{tags:"CN Tower Toronto Canada",q:"Which Canadian city is home to this famous tower?",a:["Toronto","Vancouver","Montreal","Ottawa"],correct:0,why:"The CN Tower is a landmark of Toronto, Ontario."},
+"Australia":{tags:"Sydney Opera House Australia",q:"Which Australian landmark is pictured?",a:["Sydney Opera House","Parliament House","Royal Exhibition Building","Fremantle Prison"],correct:0,why:"The Sydney Opera House sits beside Sydney Harbour."},
+"India":{tags:"Taj Mahal Agra India",q:"Which famous Indian monument is pictured?",a:["Taj Mahal","Hawa Mahal","Qutub Minar","Charminar"],correct:0,why:"The Taj Mahal is in Agra, Uttar Pradesh."},
+"Norway":{tags:"Geirangerfjord Norway",q:"Which natural feature is strongly associated with Norway?",a:["A fjord","A coral atoll","A desert canyon","A tropical lagoon"],correct:0,why:"Norway is famous for its deep glacial fjords."},
+"Kenya":{tags:"Kenya savannah elephants",q:"Which landscape is strongly associated with Kenya?",a:["Savannah and wildlife","Arctic tundra","Tropical glacier fields","Temperate rainforest only"],correct:0,why:"Kenya is known for savannah ecosystems and iconic wildlife."}
+};
+const languageClues={
+"Belgium":{q:"In Belgian Dutch, what does “smakelijk” mean?",a:["Enjoy your meal","Good morning","See you soon","Be careful"],c:0,why:"Smakelijk is a common way to wish someone an enjoyable meal."},
+"France":{q:"In French, what does “Ça marche !” mean?",a:["That works! / Okay!","It is raining","I am hungry","Where is the station?"],c:0,why:"Ça marche is an informal way to say something works or is agreed."},
+"Japan":{q:"In Japanese, what does “おいしい (oishii)” mean?",a:["Delicious","Beautiful","Goodbye","Expensive"],c:0,why:"Oishii means delicious or tasty."},
+"Brazil":{q:"In Brazilian Portuguese, what does “tudo bem?” mean?",a:["How are you? / All good?","Where is the beach?","Good night","How much is it?"],c:0,why:"Tudo bem? is a common greeting asking whether everything is okay."},
+"Egypt":{q:"In Egyptian Arabic, what does “yalla” commonly mean?",a:["Come on / let's go","Thank you","Good evening","Welcome home"],c:0,why:"Yalla is widely used to encourage someone to get moving."},
+"Canada":{q:"In Canadian French, what does “bienvenue” commonly mean after merci?",a:["You're welcome","Goodbye","Excuse me","Good luck"],c:0,why:"In Canadian French, bienvenue is commonly used for 'you're welcome'."},
+"Australia":{q:"In Australian English, what does “arvo” mean?",a:["Afternoon","Breakfast","A friend","A beach"],c:0,why:"Arvo is informal Australian English for afternoon."},
+"India":{q:"In Hindi, what does “धन्यवाद (dhanyavaad)” mean?",a:["Thank you","Good morning","Please wait","Goodbye"],c:0,why:"Dhanyavaad means thank you in Hindi."},
+"Norway":{q:"In Norwegian, what does “takk” mean?",a:["Thank you","Hello","Please","Good night"],c:0,why:"Takk means thank you."},
+"Kenya":{q:"In Swahili, what does “karibu” mean?",a:["Welcome","Goodbye","Water","Friend"],c:0,why:"Karibu is commonly used to welcome someone."}
+};
+let rounds=[],index=0,mixScore=0,mixLocked=false;
+const $=id=>document.getElementById(id);
+function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
+function begin(){
+ $('modePicker').hidden=true;$('partySetup').hidden=true;$('partyArea').hidden=true;$('questionArea').hidden=true;$('result').hidden=true;$('mixArea').hidden=false;
+ $('countrySub').textContent='Capital: '+countries[current].capital+' · Explorer Mix · 4 challenges';
+ const qs=shuffle(countries[current].qs).slice(0,1)[0];
+ const lang=languageClues[current]||{q:'What does this common local greeting mean?',a:['Hello / welcome','Goodbye forever','How much is it?','I am lost'],c:0,why:'Greetings are an important part of everyday language.'};
+ const photo=photoClues[current]||{tags:current+' famous landmark',q:'Which country-specific landmark or landscape is shown?',a:['A famous local landmark','A neighbouring country landmark','A polar research station','A desert in another continent'],correct:0,why:'This visual clue highlights a landmark associated with '+current+'.'};
+ const estimates=partyQuestionBank[current]||[];
+ const estimate=shuffle(estimates)[0];
+ rounds=[
+  {type:'knowledge',meta:'🧠 KNOWLEDGE · MULTIPLE CHOICE',q:qs[1],a:qs[2],c:qs[3],why:qs[4]},
+  {type:'language',meta:'🗣️ LOCAL LANGUAGE · TRANSLATION',q:lang.q,a:lang.a,c:lang.c,why:lang.why},
+  {type:'photo',meta:'📸 VISUAL MYSTERY · PHOTO CLUE',q:photo.q,a:photo.a,c:photo.correct,why:photo.why,tags:photo.tags},
+  {type:'estimate',meta:'📏 CLOSEST WINS · ESTIMATION',q:estimate?estimate.q:'How many provinces, regions or states does '+current+' have?',unit:estimate?estimate.unit:'regions',answer:estimate?estimate.answer:1,why:estimate?estimate.explain:'Check the current administrative divisions of '+current+'.'}
+ ];
+ index=0;mixScore=0;render();
+}
+function render(){
+ mixLocked=false;const r=rounds[index];
+ $('mixMeta').textContent='CHALLENGE '+(index+1)+' / 4 · '+r.meta;
+ $('mixQuestion').textContent=r.q;$('mixPrompt').textContent=r.type==='estimate'?'Enter your best estimate. The closer you are, the more points you earn.':(r.type==='photo'?'Study the photograph, then identify the country-specific clue.':'Choose the best answer. Every challenge is about '+current+'.');
+ $('mixAnswers').innerHTML='';$('mixFeedback').textContent='';$('mixNextBtn').hidden=true;$('mixEstimateWrap').hidden=r.type!=='estimate';$('mixPhotoWrap').hidden=r.type!=='photo';
+ if(r.type==='photo'){
+   $('mixPhoto').src='https://loremflickr.com/960/540/'+encodeURIComponent(r.tags);
+   $('mixPhoto').onerror=()=>{$('mixPhoto').alt='Photo unavailable — use the question and choices below.';$('mixPhoto').style.display='none';};
+   $('mixPhoto').style.display='block';$('mixPhotoCaption').textContent='A visual clue from '+current;
+ }
+ if(r.type!=='estimate')r.a.forEach((v,i)=>{const b=document.createElement('button');b.type='button';b.className='answer';b.textContent=String.fromCharCode(65+i)+'. '+v;b.onclick=()=>answer(i);$('mixAnswers').appendChild(b);});
+ else {$('mixEstimate').value='';$('mixEstimate').placeholder='Enter number ('+r.unit+')';$('mixSubmitEstimate').disabled=false;}
+ $('mixNextBtn').textContent=index===3?'See my result →':'Next challenge →';
+}
+function answer(i){
+ if(mixLocked)return;mixLocked=true;const r=rounds[index];const buttons=[...$('mixAnswers').children];
+ buttons.forEach((b,j)=>{b.disabled=true;if(j===r.c)b.classList.add('mix-correct');if(j===i&&i!==r.c)b.classList.add('mix-wrong');});
+ if(i===r.c){mixScore+=10;$('mixFeedback').textContent='✓ Correct! +10 points. '+r.why;}else $('mixFeedback').textContent='Not quite. Correct answer: '+r.a[r.c]+'. '+r.why;
+ $('mixNextBtn').hidden=false;
+}
+function estimate(){
+ if(mixLocked)return;const r=rounds[index],guess=Number($('mixEstimate').value);if(!$('mixEstimate').value||!Number.isFinite(guess)){ $('mixFeedback').textContent='Enter a number first.';return;}
+ mixLocked=true;const diff=Math.abs(guess-r.answer),pct=diff/Math.max(Math.abs(r.answer),1);
+ const pts=pct<=.05?20:pct<=.15?15:pct<=.30?10:pct<=.60?5:0;mixScore+=pts;
+ $('mixFeedback').textContent='Your guess: '+guess.toLocaleString()+' '+r.unit+'. Correct answer: about '+r.answer.toLocaleString()+' '+r.unit+'. '+(pts?('You earned '+pts+' points! '):'No points this time. ')+r.why;
+ $('mixSubmitEstimate').disabled=true;$('mixNextBtn').hidden=false;
+}
+$('mixModeBtn').onclick=begin;$('mixSubmitEstimate').onclick=estimate;
+$('mixNextBtn').onclick=()=>{if(index<3){index++;render();}else{$('mixArea').hidden=true;earned=mixScore;finish();}};
+})();
+</script>
+
 </body></html>
