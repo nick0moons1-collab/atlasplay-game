@@ -448,6 +448,16 @@ Object.assign(countries, {
 
 const initialCountries=['Belgium','France','Japan','Brazil','Egypt','Canada','Australia','India','Norway','Kenya'];
 const chosen=new Set(initialCountries), played=new Set(), retired=new Set();let score=0,current=null,questions=[],qi=0,earned=0,answered=false,geoLayer,selectedMode=null;
+try{
+ const saved=JSON.parse(localStorage.getItem('atlasplay-progress-v1')||'{}');
+ (saved.played||[]).forEach(n=>{if(countries[n])played.add(n);});
+ if(Number.isFinite(saved.score))score=saved.score;
+}catch(e){console.warn('AtlasPlay saved progress could not be read',e);}
+function saveProgress(){
+ try{localStorage.setItem('atlasplay-progress-v1',JSON.stringify({played:[...played],score}));}
+ catch(e){console.warn('AtlasPlay progress could not be saved',e);}
+}
+
 document.querySelectorAll('.mode-option').forEach(button=>{
  button.addEventListener('click',()=>{
   selectedMode=button.dataset.mode;
@@ -499,6 +509,7 @@ function refreshCountryChoices(){
  if(geoLayer)geoLayer.setStyle(styleFeature);
 }
 const scoreEl=document.getElementById('score'),playedEl=document.getElementById('played');
+scoreEl.textContent=score;playedEl.textContent=played.size+' / '+totalCountries;
 function styleFeature(f){
  const name=f.properties.ADMIN||f.properties.name;
  const done=played.has(name), target=chosen.has(name);
@@ -624,7 +635,7 @@ function artFor(theme){
 function renderQuestion(){answered=false;const q=questions[qi];document.getElementById('progressBar').style.width=(qi/questions.length*100)+'%';
 document.getElementById('progressText').textContent=`QUESTION ${qi+1} / ${questions.length}`;
 const art=artFor(q[0]);document.getElementById('artEmoji').textContent=art[0];document.getElementById('artCaption').textContent=art[1];document.getElementById('qmeta').textContent=`QUESTION ${qi+1} OF ${questions.length} · ${q[0].toUpperCase()}`;document.getElementById('question').textContent=q[1];document.getElementById('feedback').textContent='';document.getElementById('nextBtn').disabled=false;document.getElementById('nextBtn').textContent=qi===questions.length-1?'See my result →':'Next question →';document.getElementById('answers').innerHTML='';q[2].forEach((a,i)=>{const b=document.createElement('button');b.type='button';b.className='answer';b.textContent=String.fromCharCode(65+i)+'. '+a;b.onclick=()=>choose(i,b);document.getElementById('answers').appendChild(b);});}
-function choose(i,btn){if(answered)return;answered=true;const q=questions[qi],buttons=[...document.querySelectorAll('.answer')];buttons.forEach((b,j)=>{b.disabled=true;if(j===q[3])b.classList.add('correct');});if(i===q[3]){score+=10;earned+=10;document.getElementById('feedback').innerHTML='✅ <b>Correct!</b> '+q[4];}else{btn.classList.add('wrong');document.getElementById('feedback').innerHTML='❌ <b>Not quite.</b> '+q[4];}scoreEl.textContent=score;document.getElementById('nextBtn').disabled=false;}
+function choose(i,btn){if(answered)return;answered=true;const q=questions[qi],buttons=[...document.querySelectorAll('.answer')];buttons.forEach((b,j)=>{b.disabled=true;if(j===q[3])b.classList.add('correct');});const correct=q[2][q[3]];if(i===q[3]){score+=10;earned+=10;document.getElementById('feedback').innerHTML='✅ <b>Correct!</b> '+q[4];}else{btn.classList.add('wrong');document.getElementById('feedback').innerHTML='❌ <b>Not quite.</b> Correct answer: <b>'+correct+'</b>. '+q[4];}scoreEl.textContent=score;document.getElementById('nextBtn').disabled=false;}
 const nextButton = document.getElementById('nextBtn');
 nextButton.type = 'button';
 nextButton.onclick = function (event) {
@@ -640,9 +651,10 @@ function finish(){
  document.getElementById('progressBar').style.width='100%';
  document.getElementById('questionArea').hidden=true;
  document.getElementById('result').hidden=false;
- refreshCountryChoices();
- const remaining=totalCountries-played.size;
- document.getElementById('resultText').textContent=`You earned ${earned} points in ${current}. ${remaining===0?'You explored every country in the game — amazing!':'Your previous batch is retired. '+Math.min(10,remaining)+' NEW countries are now available on the world map. '+remaining+' countries remain unexplored.'}`;
+ saveProgress();
+ renderCountryChoiceButtons();
+ const remaining=[...chosen].filter(n=>!played.has(n)).length;
+ document.getElementById('resultText').textContent=`You earned ${earned} points in ${current}. ${remaining===0?'You have completed all currently available countries.':'Your result is saved. Choose any of the other available countries when you are ready.'}`;
  if(geoLayer)geoLayer.setStyle(styleFeature);
 }
 function finishPartyAndReturnToMap(){
