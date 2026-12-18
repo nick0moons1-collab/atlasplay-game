@@ -137,7 +137,8 @@ async function partyRound(page,round,firstEnter,secondEnter){
     if(!(await page.locator('#partyRound').innerText()).includes('1'))throw new Error('Second match did not start at round 1');
     await enterGuess(page,10,true);await enterGuess(page,20,false);
     const reveal=await page.locator('#partyFeedback').innerText();
-    const secondScores=await page.evaluate(()=>[...partyScores]);\n    if(secondScores[0]!==0||secondScores[1]!==0)throw new Error('Second match did not reset to 0-0: '+secondScores.join('-'));
+    const secondScores=await page.evaluate(()=>[...partyScores]);
+    if(secondScores[0]!==0||secondScores[1]!==0)throw new Error('Second match did not reset to 0-0: '+secondScores.join('-'));
     await page.screenshot({path:path.join(OUT,'desktop-party-new-country-round1.png'),fullPage:true});
     log('Desktop Party Mode Canada and rematch',errors.length?'FAIL':'PASS',errors.join(' | '));
    }catch(e){log('Desktop Party Mode Canada and rematch','FAIL',String(e));await page.screenshot({path:path.join(OUT,'desktop-party-failure.png'),fullPage:true}).catch(()=>{});}
