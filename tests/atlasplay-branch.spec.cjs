@@ -56,7 +56,7 @@ const OUT='test-results'; fs.mkdirSync(OUT,{recursive:true});
   await page.evaluate(()=>{selectedMode='party';window.atlasSelectedMode='party';chosen.add('Canada');startCountry('Canada');});
   await page.locator('#partySetup').waitFor({state:'visible'});
   await page.locator('#startPartyBtn').click();await page.locator('#partyArea').waitFor({state:'visible'});
-  await page.evaluate(()=>{partyQuestions[0]={q:'How many Great Lakes touch Canada?',unit:'lakes',answer:4,explain:'Four Great Lakes border Canada: Superior, Huron, Erie and Ontario. Lake Michigan lies entirely within the United States.'};renderPartyTurn();});
+  await page.evaluate(()=>{const q=partyQuestionBank['Canada'].find(x=>x.q==='How many Great Lakes touch Canada?');if(!q||q.answer!==4)throw new Error('Canada Great Lakes source question must have answer 4');partyQuestions=[q,...partyQuestionBank['Canada'].filter(x=>x!==q).slice(0,3)];partyRoundIndex=0;partyPlayerIndex=0;partyScores=[0,0];partyGuesses=[];renderPartyTurn();});
   await page.locator('#partyGuess').fill('4');await page.locator('#submitGuessBtn').click();
   check('First Party guess remains hidden',!(await page.locator('#partyFeedback').innerText()).includes('4'),'Feedback should not reveal guess');
   await page.locator('#partyGuess').fill('5');await page.locator('#submitGuessBtn').click();
