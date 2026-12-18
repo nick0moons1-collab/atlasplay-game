@@ -225,6 +225,11 @@ button.primary:hover{background:#1d6e50}
 #mixArea{background:#fff;color:#172b45;border:1px solid #dfe8ed;box-shadow:0 8px 22px #25425b0b}
 footer{color:#85939d}
 @media(max-width:650px){main{margin:16px auto 30px;padding:0 12px}.mode-select-panel{padding:21px 15px;border-radius:20px}.mode-select-grid{grid-template-columns:1fr;max-width:420px}.mode-option{min-height:145px}.mode-select-heading h2{font-size:27px}.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.stat{min-width:0;padding:8px 7px}.stat b{font-size:16px}.stat small{font-size:8px}#map{height:390px}.country-card{padding:17px}}
+
+/* Ensure the mode choices remain above decorative layers and are always tappable */
+.mode-select-panel{position:relative;z-index:20;isolation:isolate}
+.mode-select-grid,.mode-option{position:relative;z-index:21;pointer-events:auto;touch-action:manipulation}
+.mode-option{cursor:pointer;user-select:none;-webkit-tap-highlight-color:rgba(40,130,150,.22)}
 </style>
 </head>
 <body>
@@ -236,11 +241,31 @@ footer{color:#85939d}
  <div class="mode-select-heading"><div class="mode-intro-copy"><span class="step-kicker">ATLASPLAY · GEOGRAPHY ADVENTURE</span><h2 id="modeHeading">Explore the world, one country at a time.</h2><p>Choose how you want to play. Then select a country and discover its places, language, culture and surprising facts.</p></div><div class="mode-selected-pill" id="modeSelectedPill">Choose a mode</div></div>
  <div class="mode-section-label">CHOOSE YOUR GAME</div>
  <div class="mode-select-grid">
-  <button type="button" class="mode-option" data-mode="knowledge" aria-pressed="false"><span class="mode-icon">🧠</span><span class="mode-title">Knowledge Quiz</span><span class="mode-desc">One complete country adventure: multiple-choice knowledge, local language, visual clues and estimation.</span><span class="mode-tag">SOLO · 4 CHALLENGE TYPES</span></button>
-  <button type="button" class="mode-option" data-mode="party" aria-pressed="false"><span class="mode-icon">🎉</span><span class="mode-title">Party Mode</span><span class="mode-desc">Two players pass the phone. Make estimates and compete for the closest answer.</span><span class="mode-tag">2 PLAYERS · CLOSEST WINS</span></button>
+  <button type="button" class="mode-option" data-mode="knowledge" aria-pressed="false" onclick="window.atlasChooseMode(&quot;knowledge&quot;)"><span class="mode-icon">🧠</span><span class="mode-title">Knowledge Quiz</span><span class="mode-desc">One complete country adventure: multiple-choice knowledge, local language, visual clues and estimation.</span><span class="mode-tag">SOLO · 4 CHALLENGE TYPES</span></button>
+  <button type="button" class="mode-option" data-mode="party" aria-pressed="false" onclick="window.atlasChooseMode(&quot;party&quot;)"><span class="mode-icon">🎉</span><span class="mode-title">Party Mode</span><span class="mode-desc">Two players pass the phone. Make estimates and compete for the closest answer.</span><span class="mode-tag">2 PLAYERS · CLOSEST WINS</span></button>
  </div>
  <p class="mode-notice" id="modeNotice" aria-live="polite">Select a game mode to unlock the country map.</p>
 </section>
+<script>
+window.atlasChooseMode=function(mode){
+ const names={knowledge:'Knowledge Quiz',party:'Party Mode'};
+ if(!names[mode])return;
+ window.atlasSelectedMode=mode;
+ document.querySelectorAll('.mode-option').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.mode===mode));});
+ const pill=document.getElementById('modeSelectedPill');
+ const notice=document.getElementById('modeNotice');
+ if(pill)pill.textContent='Selected: '+names[mode];
+ if(notice)notice.textContent='✓ '+names[mode]+' selected. Now choose a highlighted country on the map.';
+ const panel=document.querySelector('.mode-select-panel');
+ if(panel)panel.classList.add('has-selection');
+ const mapPanel=document.getElementById('mapPanel');
+ if(mapPanel){mapPanel.hidden=false;mapPanel.setAttribute('aria-hidden','false');}
+ const hint=document.getElementById('destinationHint');
+ if(hint)hint.textContent='Mode selected: '+names[mode]+'. Choose one of the highlighted countries.';
+ if(mapPanel)mapPanel.scrollIntoView({behavior:'smooth',block:'start'});
+ if(window.map&&typeof window.map.invalidateSize==='function')setTimeout(function(){window.map.invalidateSize();},250);
+};
+</script>
 
 <section class="panel" id="mapPanel" hidden aria-hidden="true"><div class="maptop"><div><b>Where shall we go?</b><br><span>First choose your game mode above, then select a glowing country.</span></div><span id="destinationCount">🌐 10 places to discover</span></div><div class="mapintro"><strong>STEP 2 · PICK YOUR DESTINATION</strong><span id="destinationHint">10 glowing regions · tap any highlighted country</span></div><div id="countryChoices" class="country-choices" aria-label="Available countries"></div><div id="map" role="application" aria-label="Interactive world map"></div><div class="legend"><span><i class="dot"></i> Ready to explore</span><span>🟢 Completed country</span><span>Tap a highlighted country to play</span></div></section>
 <section class="country-card" id="quiz">
