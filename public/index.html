@@ -529,13 +529,14 @@ function makeDestinations(newMode=false){
  const all=selectedMode==='party'?partyDestinations:Object.keys(countries),previous=new Set(newMode?[]:chosen);
  let next;
  if(previous.size===0){
-  const anchors=['Belgium','Japan','Canada','Egypt','Nauru','Antigua and Barbuda'];
+  const anchors=['Belgium','Japan','Canada','Egypt','Nauru'];
   const newcomers=selectedMode==='knowledge'?shuffled(all.filter(n=>!partyCountrySet.has(n))).slice(0,3):[];
   const fixed=[...anchors,...newcomers];
   next=[...fixed,...shuffled(all.filter(n=>!fixed.includes(n))).slice(0,10-fixed.length)];
  }else{
   const eligible=shuffled(all.filter(n=>!previous.has(n)));
-  next=[...eligible.filter(n=>!visitedThisSession.has(n)),...eligible.filter(n=>visitedThisSession.has(n))].slice(0,10);
+  const priority=(previous.has('Nauru')&&!previous.has('Antigua and Barbuda')&&all.includes('Antigua and Barbuda'))?['Antigua and Barbuda']:[];
+  next=[...priority,...eligible.filter(n=>!priority.includes(n)&&!visitedThisSession.has(n)),...eligible.filter(n=>!priority.includes(n)&&visitedThisSession.has(n))].slice(0,10);
  }
  chosen.clear(); next.forEach(n=>chosen.add(n));
 }
