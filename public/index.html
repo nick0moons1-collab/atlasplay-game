@@ -665,14 +665,23 @@ document.getElementById('knowledgeModeBtn').onclick=()=>{
  document.getElementById('questionArea').hidden=false;
  document.getElementById('countrySub').textContent='4 questions about '+current;
  const used=soloQuestionHistory.get(current)||new Set(), all=shuffled(countries[current].qs);
- const unused=all.filter(q=>!used.has(q[1])), picked=[];
- const pickDistinct=(pool)=>{
-  for(const q of pool)if(picked.length<4&&!picked.includes(q)&&!picked.some(a=>a[0]===q[0]))picked.push(q);
- };
- pickDistinct(unused);
- for(const q of unused)if(picked.length<4&&!picked.includes(q))picked.push(q);
- if(picked.length<4){used.clear();pickDistinct(all);}
- for(const q of all)if(picked.length<4&&!picked.includes(q))picked.push(q);
+ const picked=[];
+ if(window.atlasPilotCountries && window.atlasPilotCountries.has(current)){
+  const categories=['Map clue','Culture / language','Deduction','Knowledge'];
+  for(const category of categories){
+   const pool=shuffled(all.filter(q=>q[0]===category&&!used.has(q[1])));
+   const candidate=pool[0]||shuffled(all.filter(q=>q[0]===category))[0];
+   if(candidate)picked.push(candidate);
+  }
+  if(picked.length!==4)throw new Error('Pilot question bank incomplete for '+current);
+ }else{
+  const unused=all.filter(q=>!used.has(q[1]));
+  const pickDistinct=(pool)=>{for(const q of pool)if(picked.length<4&&!picked.includes(q)&&!picked.some(a=>a[0]===q[0]))picked.push(q);};
+  pickDistinct(unused);
+  for(const q of unused)if(picked.length<4&&!picked.includes(q))picked.push(q);
+  if(picked.length<4){used.clear();pickDistinct(all);}
+  for(const q of all)if(picked.length<4&&!picked.includes(q))picked.push(q);
+ }
  picked.forEach(q=>used.add(q[1]));soloQuestionHistory.set(current,used);
  questions=picked.map(q=>{
   const order=shuffled(q[2].map((_,i)=>i));
