@@ -311,6 +311,20 @@ footer{color:#85939d}
 #mapFallback[hidden]{display:none!important}
 #mapFallback p{margin:16px 16px 0;color:#253b53}
 #mapPanel #map{border-radius:20px}
+
+/* Phase 2 playtest: progress, mobile map controls, richer Solo results and discovery */
+#map{touch-action:pan-x pan-y;overscroll-behavior:contain}
+@media(max-width:600px){#map{height:clamp(330px,58vh,470px)}.leaflet-control-zoom a{width:42px!important;height:42px!important;line-height:42px!important;font-size:23px!important}.country-choice{min-height:44px;padding:10px 14px;font-size:13px}.maptop,.mapintro{padding-left:14px;padding-right:14px}}
+.progress-legend{display:flex;gap:12px;flex-wrap:wrap;padding:10px 18px;background:#fbfcfd;border-top:1px solid #e8eef1;color:#617585;font-size:11px}
+.progress-key{display:inline-flex;align-items:center;gap:6px}.progress-swatch{width:10px;height:10px;border-radius:50%;display:inline-block}
+.country-choice[data-progress="completed"]{background:#e2f5ef;border-color:#80c8b0;color:#145d50}
+.country-choice[data-progress="mastered"]{background:#fff5d9;border-color:#e3bb60;color:#77500b}
+.result-summary{max-width:760px;margin:18px auto;padding:18px;border:1px solid #dfe9ed;border-radius:18px;background:#f8fbfc;text-align:left}
+.result-summary h3{margin:0 0 8px;color:#18384b}.result-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.result-item{padding:12px;border-radius:12px;background:white;border:1px solid #e3eaee}.result-item small{display:block;color:#718391;font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase}.result-item b{display:block;color:#17394a;font-size:19px;margin-top:3px}
+.discovery-card{display:flex;align-items:center;gap:12px;margin:12px auto;padding:13px;border-radius:14px;background:#eaf4f5;border:1px solid #d6e8e8;text-align:left;max-width:760px}.discovery-card .discovery-icon{font-size:30px}
+@media(max-width:480px){.result-grid{grid-template-columns:1fr}.result-summary{padding:13px}}
+
 </style>
 </head>
 <body>
@@ -507,6 +521,13 @@ Object.assign(countries, {
 });
 
 const chosen=new Set(), played=new Set(), retired=new Set(), visitedThisSession=new Set();
+const ATLAS_PROGRESS_KEY='atlasplay.progress.v1';
+let atlasProgress={};
+try{atlasProgress=JSON.parse(localStorage.getItem(ATLAS_PROGRESS_KEY)||'{}')||{};}catch(e){atlasProgress={};}
+function saveAtlasProgress(){try{localStorage.setItem(ATLAS_PROGRESS_KEY,JSON.stringify(atlasProgress));}catch(e){console.warn('Progress could not be saved',e);}}
+function countryProgress(name){return atlasProgress[name]||{completed:false,mastered:false,best:null,plays:0};}
+function discoveryFact(name){const facts={Belgium:'Belgium has three official languages: Dutch, French and German.',Japan:'Japan is an archipelago made up of thousands of islands.',Canada:'Canada has the world’s longest coastline.',Egypt:'The Nile flows north through Egypt into the Mediterranean.'};return facts[name]||'Every country has a story worth discovering. Look for the connections between its people, places and culture.';}
+
 let current=null,questions=[],qi=0,earned=0,answered=false,geoLayer,selectedMode=null;
 function shuffled(items){
  const copy=[...items];
@@ -563,7 +584,7 @@ function renderCountryChoiceButtons(){
  next.forEach(name=>{
   const button=document.createElement('button');
   button.type='button';button.className='country-choice';
-  button.textContent=`${countries[name].flag} ${name}`;
+  const status=countryProgress(name);button.dataset.progress=status.mastered?'mastered':status.completed?'completed':'new';button.textContent=`${countries[name].flag} ${name}${status.mastered?' ★':status.completed?' ✓':''}`;
   button.onclick=()=>startCountry(name);
   choices.appendChild(button);
  });
@@ -574,11 +595,11 @@ function refreshCountryChoices(){
 }
 function styleFeature(f){
  const name=atlasCountryName(f);
- const done=played.has(name), target=chosen.has(name);
+ const saved=countryProgress(name), done=saved.mastered||saved.completed||played.has(name), target=chosen.has(name);
  return {
-  color: done ? '#087f5b' : target ? '#d18b16' : '#9aabba',
+  color: saved.mastered ? '#9a6b13' : done ? '#087f5b' : target ? '#d18b16' : '#9aabba',
   weight: done ? 2.8 : target ? 2.2 : 0.6,
-  fillColor: done ? '#28b487' : target ? '#ffc857' : '#dce5ed',
+  fillColor: saved.mastered ? '#e4a943' : done ? '#28b487' : target ? '#ffc857' : '#dce5ed',
   fillOpacity: done ? 0.88 : target ? 0.78 : 0.12
  };
 }
@@ -759,11 +780,23 @@ nextButton.onclick = function (event) {
 function finish(){
  document.getElementById('modePicker').hidden=true;document.getElementById('partySetup').hidden=true;document.getElementById('partyArea').hidden=true;
  played.add(current);
+ const old=countryProgress(current),best=Math.max(old.best||0,earned),plays=(old.plays||0)+1;
+ const mastered=best>=30;
+ atlasProgress[current]={completed:true,mastered,best,plays,lastScore:earned,lastPlayed:new Date().toISOString()};
+ saveAtlasProgress();
  document.getElementById('progressBar').style.width='100%';
  document.getElementById('questionArea').hidden=true;
  document.getElementById('result').hidden=false;
  renderCountryChoiceButtons();
- document.getElementById('resultText').textContent=`You earned ${earned} points in ${current}. Choose from ten different countries on the next map.`;
+ document.getElementById('resultText').textContent=`You earned ${earned} points in ${current}. ${mastered?'Country mastered!':'Country completed!'} Your best score is ${best}/40.`;
+ const result=document.getElementById('result');
+ let extra=result.querySelector('.result-summary');if(extra)extra.remove();
+ extra=document.createElement('div');extra.className='result-summary';
+ const correctCount=Math.round(earned/10);
+ extra.innerHTML='<h3>Your expedition report</h3><div class="result-grid"><div class="result-item"><small>This round</small><b>'+earned+'/40</b></div><div class="result-item"><small>Correct answers</small><b>'+correctCount+'/4</b></div><div class="result-item"><small>Personal best</small><b>'+best+'/40</b></div><div class="result-item"><small>Country status</small><b>'+(mastered?'★ Mastered':'✓ Completed')+'</b></div></div>';
+ const discovery=document.createElement('div');discovery.className='discovery-card';discovery.innerHTML='<span class="discovery-icon">🌍</span><div><strong>Did you know?</strong><br>'+discoveryFact(current)+'</div>';
+ result.insertBefore(extra,document.getElementById('replayBtn'));result.insertBefore(discovery,document.getElementById('replayBtn'));
+ document.getElementById('backBtn').textContent='Explore another country →';
  if(geoLayer)geoLayer.setStyle(styleFeature);
 }
 function startFreshMap(){
