@@ -14,6 +14,8 @@ const OUT='test-results'; fs.mkdirSync(OUT,{recursive:true});
   await page.waitForFunction(()=>typeof countries==='object'&&typeof atlasPilotCountries!=='undefined',{timeout:25000});
   const totalCountries=await page.evaluate(()=>Object.keys(countries).length);
   check('All 195 countries remain playable',totalCountries>=195,String(totalCountries));
+  const forbiddenCodeQuestions=await page.evaluate(()=>Object.entries(countries).flatMap(([name,c])=>c.qs.filter(q=>['Country codes','Internet domains'].includes(q[0])).map(q=>({country:name,type:q[0],question:q[1]}))));
+  check('No ISO or internet-domain code questions in any country',forbiddenCodeQuestions.length===0,JSON.stringify(forbiddenCodeQuestions.slice(0,5)));
   const pilot=await page.evaluate(()=>({names:[...atlasPilotCountries],counts:Object.fromEntries([...atlasPilotCountries].map(n=>[n,countries[n].qs.length])),types:Object.fromEntries([...atlasPilotCountries].map(n=>[n,[...new Set(countries[n].qs.map(q=>q[0]))]]))}));
   check('Pilot bank contains at least ten countries with eight questions each',pilot.names.length>=10&&['Ghana','Dominica','Nauru','Antigua and Barbuda'].every(n=>pilot.counts[n]===8),JSON.stringify(pilot.counts));
   check('Four distinct question types in Ghana and Dominica', ['Ghana','Dominica'].every(n=>['Map clue','Culture / language','Deduction','Knowledge'].every(t=>pilot.types[n].includes(t))),JSON.stringify({Ghana:pilot.types.Ghana,Dominica:pilot.types.Dominica}));
