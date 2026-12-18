@@ -233,7 +233,7 @@ Object.assign(countries, {
 });
 
 const map=L.map('map',{scrollWheelZoom:false,worldCopyJump:true,zoomControl:true}).setView([22,12],2);
-L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{maxZoom:7,attribution:'&copy; OpenStreetMap contributors &copy; CARTO'}).addTo(map);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:7,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'}).addTo(map);
 const initialCountries=['Belgium','France','Japan','Brazil','Egypt','Canada','Australia','India','Norway','Kenya'];
 const chosen=new Set(initialCountries), played=new Set(), retired=new Set();let score=0,current=null,questions=[],qi=0,earned=0,answered=false,geoLayer;
 const totalCountries=Object.keys(countries).length;
