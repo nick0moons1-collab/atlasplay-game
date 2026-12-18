@@ -173,6 +173,58 @@ button.primary:hover{filter:brightness(1.05)}
 /* User preference: remove decorative landing hero; start directly with play */
 .atlas-hero,.hero-copy-main,.hero-art{display:none!important}
 main{margin-top:20px}
+
+/* AtlasPlay visual direction inspired by clean geography-learning interfaces */
+:root{--bg:#f3f7fa;--panel:#fff;--panel2:#f7fafc;--ink:#172b45;--muted:#697b8c;--line:#dfe7ed;--cyan:#2a7895;--violet:#647bb4;--lime:#74b89a;--gold:#d5a54b;--shadow:0 12px 35px rgba(37,66,91,.09)}
+*{box-sizing:border-box}
+body{background:radial-gradient(ellipse at 50% 4%,#e0f0f3 0,transparent 34%),linear-gradient(180deg,#f7fafc,#eef4f7);color:#172b45}
+header{background:#ffffffed;border-bottom:1px solid #dfe7ed;backdrop-filter:blur(14px);padding:12px clamp(16px,5vw,55px);color:#172b45}
+.brand{font-size:22px;color:#172b45}.brand span{color:#2c8290}.brand:before{display:none}
+.tag{background:#f6fafc;border:1px solid #dce6ec;color:#5d7180}
+main{max-width:1160px;margin:26px auto 42px}
+.stats{justify-content:center;margin:0 auto 18px;gap:8px}
+.stat{background:#fff;border:1px solid #e1e9ee;border-radius:13px;min-width:120px;padding:8px 14px;box-shadow:0 3px 12px #203b4b08}
+.stat b{color:#287d8b;font-size:19px}.stat small{color:#738392}
+.mode-select-panel{position:relative;isolation:isolate;overflow:hidden;max-width:850px;margin:0 auto 22px;padding:clamp(22px,4vw,36px);background:#ffffffed;border:1px solid #e1e9ee;border-radius:25px;box-shadow:0 16px 42px rgba(37,66,91,.10)}
+.mode-select-panel:before{content:"🌐";position:absolute;z-index:-1;right:5%;top:-54px;font-size:240px;line-height:1;opacity:.045;filter:grayscale(1);pointer-events:none}
+.mode-select-heading{display:block;text-align:center;margin:0 auto 24px;max-width:650px}
+.mode-intro-copy .step-kicker{display:inline-block;background:#eef6f7;border:1px solid #deebee;border-radius:30px;padding:6px 12px;font-size:9px;letter-spacing:1.7px;color:#397f91}
+.mode-select-heading h2{font:700 clamp(27px,4vw,38px)/1.12 'Space Grotesk';letter-spacing:-1.1px;color:#172b45;margin:14px 0 10px}
+.mode-select-heading p{font-size:14px;line-height:1.6;color:#687b8b;margin:0 auto;max-width:560px}
+.mode-selected-pill{display:inline-flex;margin-top:16px;background:#f7fafb;border:1px solid #e2e9ed;border-radius:30px;padding:7px 13px;color:#647987;font-size:11px}
+.mode-section-label{text-align:center;font-size:10px;font-weight:900;letter-spacing:2px;color:#718391;margin:20px 0 12px}
+.mode-select-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;max-width:650px;margin:0 auto}
+.mode-option{min-height:180px;padding:22px 20px;background:#f7fafc;border:1px solid #dfe8ee;border-radius:17px;color:#172b45;text-align:center;align-items:center;gap:9px;box-shadow:0 3px 10px #1c3e5007;transition:transform .18s,box-shadow .18s,border-color .18s}
+.mode-option:hover{transform:translateY(-3px);background:#f0f7f9;border-color:#78aebb;box-shadow:0 10px 24px #214b5c12}
+.mode-option[aria-pressed="true"]{background:#eaf4f8;border:2px solid #3f8ba0;box-shadow:0 0 0 4px #3f8ba018}
+.mode-icon{font-size:31px}.mode-title{font:700 19px 'Space Grotesk';color:#1b344c}
+.mode-desc{font-size:12px;line-height:1.5;color:#687b8b;max-width:280px}
+.mode-tag{margin-top:auto;color:#367f91;font-size:9px;letter-spacing:1.1px}
+.mode-notice{text-align:center;margin:17px 0 0;color:#7a8a96;font-size:12px}
+.mode-select-panel.has-selection .mode-notice{color:#287d72;font-weight:700}
+#mapPanel{max-width:1100px;margin:0 auto 24px;background:#fff;border:1px solid #dfe8ed;border-radius:22px;box-shadow:0 12px 30px #25425b0b}
+.maptop{padding:18px 22px;background:#fff;border-bottom:1px solid #e8eef1}
+.maptop b{font:700 20px 'Space Grotesk';color:#1b344c}
+.mapintro{background:#fbfcfd;padding:12px 22px;border-bottom:1px solid #e8eef1}
+.mapintro strong{font-size:10px;letter-spacing:1.3px;color:#477386}
+.mapintro span{font-size:11px;color:#758592}
+.country-choices{background:#fff;padding:12px 16px;display:flex;flex-wrap:wrap;gap:8px}
+.country-choice{background:#f4f8fa;border:1px solid #dfe8ed;color:#29445a;border-radius:22px;padding:8px 12px}
+.country-choice:hover{background:#eaf4f6;border-color:#77a9b5}
+#map{height:500px}
+.legend{background:#fbfcfd;color:#718391;padding:12px 18px}
+.country-card{max-width:1100px;margin:20px auto;background:#fff;color:#172b45;border:1px solid #e1e9ee;border-radius:22px;box-shadow:0 12px 30px #25425b0b}
+.country-head h2,.question{color:#1b344c}.country-head p,.progressline{color:#6e8290}
+.progress{background:#eaf0f3}.progress>div{background:linear-gradient(90deg,#398da0,#78b7a3)}
+.qmeta{color:#328696}.answer{background:#f7fafc;border:1px solid #dfe8ed;color:#243e53}.answer:hover{background:#edf5f7;border-color:#77a9b5}
+.answer.correct{background:#e9f7ef;color:#206c48;border-color:#9bd1b2}.answer.wrong{background:#fff0ef;color:#a33c3c;border-color:#e8a4a0}
+.question-art{background:radial-gradient(circle at 30% 25%,#d1e8ed,transparent 42%),linear-gradient(145deg,#eaf2f7,#e9eef8);border:1px solid #dfe8ed}
+.art-caption{color:#385b70}
+button.primary{background:#26815f;color:#fff;box-shadow:0 5px 14px #26815f25}
+button.primary:hover{background:#1d6e50}
+#mixArea{background:#fff;color:#172b45;border:1px solid #dfe8ed;box-shadow:0 8px 22px #25425b0b}
+footer{color:#85939d}
+@media(max-width:650px){main{margin:16px auto 30px;padding:0 12px}.mode-select-panel{padding:21px 15px;border-radius:20px}.mode-select-grid{grid-template-columns:1fr;max-width:420px}.mode-option{min-height:145px}.mode-select-heading h2{font-size:27px}.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.stat{min-width:0;padding:8px 7px}.stat b{font-size:16px}.stat small{font-size:8px}#map{height:390px}.country-card{padding:17px}}
 </style>
 </head>
 <body>
@@ -181,7 +233,8 @@ main{margin-top:20px}
 <div class="stats"><div class="stat"><b id="played">0 / 30</b><small>Countries explored</small></div><div class="stat"><b id="score">0</b><small>Total points</small></div><div class="stat"><b>25+</b><small>Adult challenge</small></div></div>
 
 <section class="mode-select-panel" aria-labelledby="modeHeading">
- <div class="mode-select-heading"><div><span class="step-kicker">STEP 1 · GAME STYLE</span><h2 id="modeHeading">How do you want to play?</h2><p>Choose your game mode first. Then pick any available country — every challenge will be about that country.</p></div><div class="mode-selected-pill" id="modeSelectedPill">No mode selected</div></div>
+ <div class="mode-select-heading"><div class="mode-intro-copy"><span class="step-kicker">ATLASPLAY · GEOGRAPHY ADVENTURE</span><h2 id="modeHeading">Explore the world, one country at a time.</h2><p>Choose how you want to play. Then select a country and discover its places, language, culture and surprising facts.</p></div><div class="mode-selected-pill" id="modeSelectedPill">Choose a mode</div></div>
+ <div class="mode-section-label">CHOOSE YOUR GAME</div>
  <div class="mode-select-grid">
   <button type="button" class="mode-option" data-mode="knowledge" aria-pressed="false"><span class="mode-icon">🧠</span><span class="mode-title">Knowledge Quiz</span><span class="mode-desc">One complete country adventure: multiple-choice knowledge, local language, visual clues and estimation.</span><span class="mode-tag">SOLO · 4 CHALLENGE TYPES</span></button>
   <button type="button" class="mode-option" data-mode="party" aria-pressed="false"><span class="mode-icon">🎉</span><span class="mode-title">Party Mode</span><span class="mode-desc">Two players pass the phone. Make estimates and compete for the closest answer.</span><span class="mode-tag">2 PLAYERS · CLOSEST WINS</span></button>
