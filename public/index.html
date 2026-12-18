@@ -121,12 +121,8 @@ button.primary{background:linear-gradient(110deg,#3ed5ce,#8c8cff);color:#071522;
 <section class="country-card" id="quiz">
  <div class="country-head"><div class="flag" id="flag"></div><div><h2 id="countryName"></h2><p id="countrySub">4 questions</p></div></div>
  <div class="progressline"><span>YOUR JOURNEY</span><span id="progressText">QUESTION 1 / 4</span></div><div class="progress"><div id="progressBar"></div></div>
- <div id="modePicker" class="mode-picker">
-  <h2>Choose your game mode</h2><p>Choose before the first question. Every question is about the country you selected.</p>
-  <button type="button" class="primary" id="knowledgeModeBtn">🧠 Knowledge quiz · Multiple choice</button>
-  <button type="button" class="primary" id="partyModeBtn">🎉 Party guessing · Closest answer wins</button>
-  <button type="button" class="primary" id="mixModeBtn">🌍 Explorer Mix · Knowledge, language, photo & estimation</button>
- </div>
+ <div id="modePicker" class="mode-picker" hidden></div>
+ <button type="button" id="knowledgeModeBtn" hidden></button><button type="button" id="partyModeBtn" hidden></button><button type="button" id="mixModeBtn" hidden></button>
  <div id="partySetup" class="mode-picker" hidden>
   <h2>Who's playing?</h2><p>Pass the device between two players.</p>
   <label>Player 1 <input id="player1Name" value="Player 1" maxlength="18"></label>
@@ -361,7 +357,7 @@ function startCountry(name){
  document.getElementById('countryName').textContent=name;
  document.getElementById('countrySub').textContent='Capital: '+countries[name].capital+' · Choose your mode';
  document.getElementById('quiz').classList.add('show');
- document.getElementById('modePicker').hidden=false;
+ document.getElementById('modePicker').hidden=true;
  document.getElementById('partySetup').hidden=true;
  document.getElementById('partyArea').hidden=true;
  document.getElementById('questionArea').hidden=true;
@@ -372,6 +368,9 @@ function startCountry(name){
  
 }
 document.getElementById('knowledgeModeBtn').onclick=()=>{
+ document.getElementById('mixModeBtn').click();
+};
+document.getElementById('legacyKnowledgeModeBtn_unused')?.addEventListener('click',()=>{
  document.getElementById('modePicker').hidden=true;
  document.getElementById('questionArea').hidden=false;
  document.getElementById('countrySub').textContent='Capital: '+countries[current].capital+' · 4 questions';
