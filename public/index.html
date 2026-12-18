@@ -78,13 +78,43 @@ button.primary{background:linear-gradient(110deg,#3ed5ce,#8c8cff);color:#071522;
 #mixArea .mix-correct{background:#d9f8e9!important;color:#075b42!important;border:2px solid #0a9c67!important}
 #mixArea .mix-wrong{background:#ffebeb!important;color:#8b1e2b!important;border:2px solid #e35b65!important}
 #mixArea input{background:#fff;color:#15243a;border:2px solid #b8c8d9}
+
+.mode-select-panel{margin:18px auto 22px;padding:clamp(18px,3vw,28px);border:1px solid #ffffff20;border-radius:24px;background:linear-gradient(135deg,#10263b 0%,#14243c 58%,#242344 100%);box-shadow:0 18px 48px #0003}
+.mode-select-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:18px}
+.mode-select-heading h2{font:700 clamp(23px,3vw,30px) 'Space Grotesk';margin:5px 0}
+.mode-select-heading p{margin:0;color:var(--muted);max-width:680px}
+.step-kicker{font-size:10px;font-weight:900;letter-spacing:1.7px;color:var(--cyan)}
+.mode-selected-pill{flex-shrink:0;border:1px solid #ffffff26;border-radius:999px;padding:8px 12px;color:#b9c9dc;font-size:11px;font-weight:800;background:#ffffff08}
+.mode-select-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.mode-option{min-width:0;text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:17px;border-radius:17px;border:1px solid #ffffff24;background:#ffffff08;color:var(--ink);cursor:pointer;transition:transform .16s,border-color .16s,background .16s;min-height:180px}
+.mode-option:hover{transform:translateY(-3px);border-color:#62e7df;background:#ffffff12}
+.mode-option[aria-pressed="true"]{border:2px solid #62e7df;background:linear-gradient(145deg,#17495a,#25345a);box-shadow:0 0 0 3px #62e7df20,0 12px 30px #0003}
+.mode-option:focus-visible{outline:3px solid #c8f36b;outline-offset:3px}
+.mode-icon{font-size:29px;line-height:1.2}
+.mode-title{font:700 17px 'Space Grotesk'}
+.mode-desc{font-size:12px;line-height:1.45;color:#b4c5d8}
+.mode-tag{margin-top:auto;font-size:9px;letter-spacing:1.1px;font-weight:900;color:var(--cyan)}
+.mode-notice{margin:14px 0 0;color:#9eb2c9;font-size:12px}
+.mode-select-panel.has-selection .mode-notice{color:#7ce6ce}
+@media(max-width:720px){.mode-select-grid{grid-template-columns:1fr}.mode-option{min-height:0;display:grid;grid-template-columns:40px 1fr;column-gap:12px;align-items:center;padding:13px}.mode-icon{grid-row:span 3;font-size:27px}.mode-title{font-size:16px}.mode-desc{font-size:11px}.mode-tag{margin-top:2px}.mode-select-heading{display:block}.mode-selected-pill{display:inline-block;margin-top:12px}}
 </style>
 </head>
 <body>
 <header><div class="brand">🌍 Atlas<span>Play</span></div><div class="tag">2027 EDITION  •  EXPLORE / REPLAY / DISCOVER</div></header>
 <main>
 <div class="stats"><div class="stat"><b id="played">0 / 30</b><small>Countries explored</small></div><div class="stat"><b id="score">0</b><small>Total points</small></div><div class="stat"><b>25+</b><small>Adult challenge</small></div></div>
-<section class="panel" id="mapPanel"><div class="maptop"><div><b>Where shall we go?</b><br><span>Choose any glowing country on the map. Your game begins there.</span></div><span id="destinationCount">🌐 10 places to discover</span></div><div class="mapintro"><strong>✦ PICK YOUR NEXT DESTINATION</strong><span id="destinationHint">10 glowing regions · tap any highlighted country</span></div><div id="countryChoices" class="country-choices" aria-label="Available countries"></div><div id="map" role="application" aria-label="Interactive world map"></div><div class="legend"><span><i class="dot"></i> Ready to explore</span><span>🟢 Completed country</span><span>Tap a highlighted country to play</span></div></section>
+
+<section class="mode-select-panel" aria-labelledby="modeHeading">
+ <div class="mode-select-heading"><div><span class="step-kicker">STEP 1 · GAME STYLE</span><h2 id="modeHeading">How do you want to play?</h2><p>Choose your game mode first. Then pick any available country — every challenge will be about that country.</p></div><div class="mode-selected-pill" id="modeSelectedPill">No mode selected</div></div>
+ <div class="mode-select-grid">
+  <button type="button" class="mode-option" data-mode="knowledge" aria-pressed="false"><span class="mode-icon">🧠</span><span class="mode-title">Knowledge Quiz</span><span class="mode-desc">Four country questions. Pick the correct answer from four choices.</span><span class="mode-tag">SOLO · MULTIPLE CHOICE</span></button>
+  <button type="button" class="mode-option" data-mode="party" aria-pressed="false"><span class="mode-icon">🎉</span><span class="mode-title">Party Mode</span><span class="mode-desc">Two players pass the phone. Make estimates and compete for the closest answer.</span><span class="mode-tag">2 PLAYERS · CLOSEST WINS</span></button>
+  <button type="button" class="mode-option" data-mode="mix" aria-pressed="false"><span class="mode-icon">🌍</span><span class="mode-title">Explorer Mix</span><span class="mode-desc">A varied country adventure: knowledge, local language, visual clues and estimation.</span><span class="mode-tag">4 DIFFERENT CHALLENGES</span></button>
+ </div>
+ <p class="mode-notice" id="modeNotice" aria-live="polite">Select a game mode to unlock the country map.</p>
+</section>
+
+<section class="panel" id="mapPanel"><div class="maptop"><div><b>Where shall we go?</b><br><span>First choose your game mode above, then select a glowing country.</span></div><span id="destinationCount">🌐 10 places to discover</span></div><div class="mapintro"><strong>STEP 2 · PICK YOUR DESTINATION</strong><span id="destinationHint">10 glowing regions · tap any highlighted country</span></div><div id="countryChoices" class="country-choices" aria-label="Available countries"></div><div id="map" role="application" aria-label="Interactive world map"></div><div class="legend"><span><i class="dot"></i> Ready to explore</span><span>🟢 Completed country</span><span>Tap a highlighted country to play</span></div></section>
 <section class="country-card" id="quiz">
  <div class="country-head"><div class="flag" id="flag"></div><div><h2 id="countryName"></h2><p id="countrySub">4 questions</p></div></div>
  <div class="progressline"><span>YOUR JOURNEY</span><span id="progressText">QUESTION 1 / 4</span></div><div class="progress"><div id="progressBar"></div></div>
@@ -300,8 +330,24 @@ function onEach(f,layer){
  layer.bindTooltip(name,{sticky:true});
 }
 fetch('https://raw.githubusercontent.com/datasets/geo-countries/master/data/countries.geojson').then(r=>r.json()).then(data=>{geoLayer=L.geoJSON(data,{style:styleFeature,onEachFeature:onEach}).addTo(map);renderCountryChoiceButtons();}).catch(()=>{document.querySelector('.maptop span').textContent='Map data could not load. Check your internet connection and refresh.';});
+let selectedMode=null;
+document.querySelectorAll('.mode-option').forEach(button=>{
+ button.addEventListener('click',()=>{
+  selectedMode=button.dataset.mode;
+  document.querySelectorAll('.mode-option').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+  const names={knowledge:'Knowledge Quiz',party:'Party Mode',mix:'Explorer Mix'};
+  document.getElementById('modeSelectedPill').textContent='Selected: '+names[selectedMode];
+  document.getElementById('modeNotice').textContent='✓ '+names[selectedMode]+' selected. Now choose a highlighted country on the map.';
+  document.querySelector('.mode-select-panel').classList.add('has-selection');
+ });
+});
 function startCountry(name){
  if(!countries[name]||!chosen.has(name)||played.has(name)||retired.has(name))return;
+ if(!selectedMode){
+  document.getElementById('modeNotice').textContent='Choose a game mode above before selecting a country.';
+  document.querySelector('.mode-select-panel').scrollIntoView({behavior:'smooth',block:'center'});
+  return;
+ }
  current=name;qi=0;earned=0;
  document.getElementById('flag').textContent=countries[name].flag;
  document.getElementById('countryName').textContent=name;
@@ -313,6 +359,9 @@ function startCountry(name){
  document.getElementById('questionArea').hidden=true;
  document.getElementById('result').hidden=true;
  document.getElementById('quiz').scrollIntoView({behavior:'smooth',block:'start'});
+ if(selectedMode==='knowledge')document.getElementById('knowledgeModeBtn').click();
+ else if(selectedMode==='party'){document.getElementById('modePicker').hidden=true;document.getElementById('partySetup').hidden=false;}
+ else if(selectedMode==='mix')document.getElementById('mixModeBtn').click();
 }
 document.getElementById('knowledgeModeBtn').onclick=()=>{
  document.getElementById('modePicker').hidden=true;
