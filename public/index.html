@@ -422,10 +422,29 @@ Object.assign(countries, {
 "Vietnam":{flag:"\ud83c\uddfb\ud83c\uddf3",capital:"Hanoi",qs:[["Geography", "Which river delta is located in northern Vietnam?", ["Mekong Delta", "Red River Delta", "Irrawaddy Delta", "Chao Phraya Delta"], 1, "The Red River Delta surrounds Hanoi in northern Vietnam."], ["History", "Which city was formerly known as Saigon?", ["Hanoi", "Ho Chi Minh City", "Hue", "Da Nang"], 1, "Saigon was renamed Ho Chi Minh City in 1976."], ["Culture", "What is the name of Vietnam's traditional long tunic dress?", ["Hanbok", "Áo dài", "Kimono", "Sari"], 1, "The áo dài is a long, elegant Vietnamese garment."], ["Food", "Pho is a Vietnamese dish best known as what?", ["Noodle soup", "Steamed rice cake", "Grilled pancake", "Fermented fish salad"], 0, "Phở is a noodle soup often served with herbs and meat."]]}
 });
 
-const map=L.map('map',{scrollWheelZoom:false,worldCopyJump:true,zoomControl:true}).setView([22,12],2);
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:7,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'}).addTo(map);
 const initialCountries=['Belgium','France','Japan','Brazil','Egypt','Canada','Australia','India','Norway','Kenya'];
-const chosen=new Set(initialCountries), played=new Set(), retired=new Set();let score=0,current=null,questions=[],qi=0,earned=0,answered=false,geoLayer;
+const chosen=new Set(initialCountries), played=new Set(), retired=new Set();let score=0,current=null,questions=[],qi=0,earned=0,answered=false,geoLayer,selectedMode=null;
+document.querySelectorAll('.mode-option').forEach(button=>{
+ button.addEventListener('click',()=>{
+  selectedMode=button.dataset.mode;
+  document.querySelectorAll('.mode-option').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+  const names={knowledge:'Knowledge Quiz',party:'Party Mode'};
+  document.getElementById('modeSelectedPill').textContent='Selected: '+names[selectedMode];
+  document.getElementById('modeNotice').textContent='✓ '+names[selectedMode]+' selected. Now choose a highlighted country on the map.';
+  document.querySelector('.mode-select-panel').classList.add('has-selection');
+  const mapPanel=document.getElementById('mapPanel');
+  mapPanel.hidden=false;mapPanel.setAttribute('aria-hidden','false');
+  renderCountryChoiceButtons();
+  document.getElementById('destinationHint').textContent='Mode selected: '+names[selectedMode]+'. Choose one of the 10 highlighted countries.';
+  mapPanel.scrollIntoView({behavior:'smooth',block:'start'});
+  if(typeof map!=='undefined')requestAnimationFrame(()=>map.invalidateSize());
+ });
+});
+let map;
+try{
+ map=L.map('map',{scrollWheelZoom:false,worldCopyJump:true,zoomControl:true}).setView([22,12],2);
+ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:7,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'}).addTo(map);
+}catch(mapInitError){console.warn('AtlasPlay map unavailable; country list remains usable.',mapInitError);}
 const totalCountries=Object.keys(countries).length;
 function renderCountryChoiceButtons(){
  const next=[...chosen].filter(name=>!played.has(name)&&!retired.has(name));
@@ -479,23 +498,8 @@ function onEach(f,layer){
  layer.bindTooltip(name,{sticky:true});
 }
 renderCountryChoiceButtons(); // Keep country buttons playable even if the external map dataset is unavailable.
-fetch('https://raw.githubusercontent.com/datasets/geo-countries/master/data/countries.geojson').then(r=>{if(!r.ok)throw new Error('Map data unavailable');return r.json();}).then(data=>{geoLayer=L.geoJSON(data,{style:styleFeature,onEachFeature:onEach}).addTo(map);requestAnimationFrame(()=>map.invalidateSize());}).catch(()=>{document.querySelector('.maptop span').textContent='Map preview unavailable — use the country buttons above to play.';});
-let selectedMode=null;
-document.querySelectorAll('.mode-option').forEach(button=>{
- button.addEventListener('click',()=>{
-  selectedMode=button.dataset.mode;
-  document.querySelectorAll('.mode-option').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
-  const names={knowledge:'Knowledge Quiz',party:'Party Mode'};
-  document.getElementById('modeSelectedPill').textContent='Selected: '+names[selectedMode];
-  document.getElementById('modeNotice').textContent='✓ '+names[selectedMode]+' selected. Now choose a highlighted country on the map.';
-  document.querySelector('.mode-select-panel').classList.add('has-selection');
-  const mapPanel=document.getElementById('mapPanel');
-  mapPanel.hidden=false;mapPanel.setAttribute('aria-hidden','false');
-  document.getElementById('destinationHint').textContent='Mode selected: '+names[selectedMode]+'. Choose one of the 10 highlighted countries.';
-  document.getElementById('mapPanel').scrollIntoView({behavior:'smooth',block:'start'});
-  requestAnimationFrame(()=>{if(typeof map!=='undefined')map.invalidateSize();});
- });
-});
+fetch('https://raw.githubusercontent.com/datasets/geo-countries/master/data/countries.geojson').then(r=>{if(!r.ok)throw new Error('Map data unavailable');return r.json();}).then(data=>{if(!map)throw new Error('Map unavailable');geoLayer=L.geoJSON(data,{style:styleFeature,onEachFeature:onEach}).addTo(map);requestAnimationFrame(()=>map.invalidateSize());}).catch(()=>{document.querySelector('.maptop span').textContent='Map preview unavailable — use the country buttons above to play.';});
+// Mode selection is registered before map setup so it remains responsive if the map library fails.
 function startCountry(name){
  if(!countries[name]||!chosen.has(name)||played.has(name)||retired.has(name))return;
  if(!selectedMode){
