@@ -10,9 +10,9 @@ const OUT='test-results'; fs.mkdirSync(OUT,{recursive:true});
  try{
   await page.goto(process.env.ATLASPLAY_BASE||'http://127.0.0.1:4173/',{waitUntil:'domcontentloaded'});
   await page.waitForTimeout(1500);
-  await page.locator('#knowledgeModeBtn').click();
+  await page.locator('.mode-option[data-mode="knowledge"]').click();
   await page.waitForFunction(()=>typeof countries==='object'&&typeof atlasPilotCountries!=='undefined',{timeout:25000});
-  const pilot=await page.evaluate(()=>({names:[...atlasPilotCountries],counts:Object.fromEntries([...window.atlasPilotCountries].map(n=>[n,countries[n].qs.length])),types:Object.fromEntries([...window.atlasPilotCountries].map(n=>[n,[...new Set(countries[n].qs.map(q=>q[0]))]]))}));
+  const pilot=await page.evaluate(()=>({names:[...atlasPilotCountries],counts:Object.fromEntries([...atlasPilotCountries].map(n=>[n,countries[n].qs.length])),types:Object.fromEntries([...atlasPilotCountries].map(n=>[n,[...new Set(countries[n].qs.map(q=>q[0]))]]))}));
   check('80 pilot questions / ten countries',pilot.names.length===10&&Object.values(pilot.counts).every(n=>n===8),JSON.stringify(pilot));
   check('Four types per pilot country',Object.values(pilot.types).every(a=>a.length===4),JSON.stringify(pilot.types));
   const runSolo=async country=>{
@@ -44,10 +44,10 @@ const OUT='test-results'; fs.mkdirSync(OUT,{recursive:true});
   await runSolo('Antigua and Barbuda');
   check('No uncaught browser errors',errors.length===0,errors.join(' | '));
   // Canada Party deterministic target: force Great Lakes item into round one, then use actual two-player UI.
-  await page.evaluate(()=>{selectedMode='party';destinationMode='party';chosen.add('Canada');startCountry('Canada');});
+  await page.evaluate(()=>{selectedMode='party';window.atlasSelectedMode='party';chosen.add('Canada');startCountry('Canada');});
   await page.locator('#partySetup').waitFor({state:'visible'});
-  await page.evaluate(()=>{partyQuestions[0]={q:'How many Great Lakes touch Canada?',unit:'lakes',answer:4,explain:'Four Great Lakes border Canada: Superior, Huron, Erie and Ontario. Lake Michigan lies entirely within the United States.'};});
   await page.locator('#startPartyBtn').click();await page.locator('#partyArea').waitFor({state:'visible'});
+  await page.evaluate(()=>{partyQuestions[0]={q:'How many Great Lakes touch Canada?',unit:'lakes',answer:4,explain:'Four Great Lakes border Canada: Superior, Huron, Erie and Ontario. Lake Michigan lies entirely within the United States.'};renderPartyTurn();});
   await page.locator('#partyGuess').fill('4');await page.locator('#submitGuessBtn').click();
   check('First Party guess remains hidden',!(await page.locator('#partyFeedback').innerText()).includes('4'),'Feedback should not reveal guess');
   await page.locator('#partyGuess').fill('5');await page.locator('#submitGuessBtn').click();
