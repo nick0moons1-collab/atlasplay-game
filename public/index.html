@@ -306,12 +306,14 @@ footer{color:#85939d}
 #partySetup input{color:#17283b;background:#fff;caret-color:#17283b;color-scheme:light}
 #partySetup input::placeholder{color:#526579;opacity:1}
 #partySetup input:focus-visible,#partySetup button:focus-visible{outline:3px solid #6be7dc;outline-offset:3px}
+#mapFallback[hidden]{display:none!important}
+#mapFallback p{margin:16px 16px 0;color:#253b53}
+#mapPanel #map{border-radius:20px}
 </style>
 </head>
 <body>
 <header><div class="brand">🌍 Atlas<span>Play</span></div><div class="tag">2027 EDITION  •  EXPLORE / REPLAY / DISCOVER</div></header>
 <main>
-<div class="stats"><div class="stat"><b id="played">0 / 30</b><small>Countries explored</small></div><div class="stat"><b id="score">0</b><small>Total points</small></div><div class="stat"><b>25+</b><small>Adult challenge</small></div></div>
 
 <section class="mode-select-panel" aria-labelledby="modeHeading">
  <div class="mode-select-heading"><div class="mode-intro-copy"><span class="step-kicker">ATLASPLAY · GEOGRAPHY ADVENTURE</span><h2 id="modeHeading">Explore the world, one country at a time.</h2><p>Choose how you want to play. Then select a country and discover its places, language, culture and surprising facts.</p></div><div class="mode-selected-pill" id="modeSelectedPill">Choose a mode</div></div>
@@ -344,18 +346,10 @@ window.atlasChooseMode=function(mode){
 };
 </script>
 
-<section class="panel" id="mapPanel" aria-hidden="false"><div class="maptop"><div><b>Where shall we go?</b><br><span>First choose your game mode above, then select a glowing country.</span></div><span id="destinationCount">🌐 10 places to discover</span></div><div class="mapintro"><strong>STEP 2 · PICK YOUR DESTINATION</strong><span id="destinationHint">10 glowing regions · tap any highlighted country</span></div><div id="countryChoices" class="country-choices" aria-label="Available countries">
-<button type="button" class="country-choice" onclick="startCountry('Belgium')">🇧🇪 Belgium</button>
-<button type="button" class="country-choice" onclick="startCountry('France')">🇫🇷 France</button>
-<button type="button" class="country-choice" onclick="startCountry('Japan')">🇯🇵 Japan</button>
-<button type="button" class="country-choice" onclick="startCountry('Brazil')">🇧🇷 Brazil</button>
-<button type="button" class="country-choice" onclick="startCountry('Egypt')">🇪🇬 Egypt</button>
-<button type="button" class="country-choice" onclick="startCountry('Canada')">🇨🇦 Canada</button>
-<button type="button" class="country-choice" onclick="startCountry('Australia')">🇦🇺 Australia</button>
-<button type="button" class="country-choice" onclick="startCountry('India')">🇮🇳 India</button>
-<button type="button" class="country-choice" onclick="startCountry('Norway')">🇳🇴 Norway</button>
-<button type="button" class="country-choice" onclick="startCountry('Kenya')">🇰🇪 Kenya</button>
-</div><div id="map" role="application" aria-label="Interactive world map"></div><div class="legend"><span><i class="dot"></i> Ready to explore</span><span>🟢 Completed country</span><span>Tap a highlighted country to play</span></div></section>
+<section class="panel" id="mapPanel" aria-label="Choose a country">
+ <div id="map" role="application" aria-label="Interactive world map"></div>
+ <div id="mapFallback" hidden><p id="mapFallbackText" role="status">The map could not load. Choose a country below.</p><div id="countryChoices" class="country-choices" aria-label="Available countries"></div></div>
+</section>
 <section class="country-card" id="quiz">
  <div class="country-head"><div class="flag" id="flag"></div><div><h2 id="countryName"></h2><p id="countrySub">4 questions</p></div></div>
  <div class="progressline"><span>YOUR JOURNEY</span><span id="progressText">QUESTION 1 / 4</span></div><div class="progress"><div id="progressBar"></div></div>
@@ -386,7 +380,7 @@ window.atlasChooseMode=function(mode){
    <div class="question-art" id="questionArt"><div class="art-emoji" id="artEmoji">🌍</div><div class="art-caption" id="artCaption">A world of discoveries</div></div>
   </div>
  </div>
- <div class="result" id="result" hidden><div class="big">🏆</div><h2>Country completed!</h2><p id="resultText"></p><button type="button" class="primary" id="replayBtn">↻ Replay this country</button> <button type="button" class="primary" id="backBtn">Back to the world map</button></div>
+ <div class="result" id="result" hidden><div class="big">🏆</div><h2>Country completed!</h2><p id="resultText"></p><button type="button" class="primary" id="replayBtn">↻ Replay this country</button> <button type="button" class="primary" id="backBtn">Next country on a fresh map</button></div>
 </section>
 <p class="note">Prototype note: the map and basemap load from public online services (Leaflet, OpenStreetMap and a public GeoJSON dataset). This demo requires an internet connection. Population questions use rounded, approximate figures rather than live statistics.</p>
 </main>
@@ -510,18 +504,28 @@ Object.assign(countries, {
 "Vietnam":{flag:"\ud83c\uddfb\ud83c\uddf3",capital:"Hanoi",qs:[["Geography", "Which river delta is located in northern Vietnam?", ["Mekong Delta", "Red River Delta", "Irrawaddy Delta", "Chao Phraya Delta"], 1, "The Red River Delta surrounds Hanoi in northern Vietnam."], ["History", "Which city was formerly known as Saigon?", ["Hanoi", "Ho Chi Minh City", "Hue", "Da Nang"], 1, "Saigon was renamed Ho Chi Minh City in 1976."], ["Culture", "What is the name of Vietnam's traditional long tunic dress?", ["Hanbok", "Áo dài", "Kimono", "Sari"], 1, "The áo dài is a long, elegant Vietnamese garment."], ["Food", "Pho is a Vietnamese dish best known as what?", ["Noodle soup", "Steamed rice cake", "Grilled pancake", "Fermented fish salad"], 0, "Phở is a noodle soup often served with herbs and meat."]]}
 });
 
-const initialCountries=['Belgium','France','Japan','Brazil','Egypt','Canada','Australia','India','Norway','Kenya'];
-const chosen=new Set(initialCountries), played=new Set(), retired=new Set();let score=0,current=null,questions=[],qi=0,earned=0,answered=false,geoLayer,selectedMode=null;
-try{
- const saved=JSON.parse(localStorage.getItem('atlasplay-progress-v1')||'{}');
- (saved.played||[]).forEach(n=>{if(countries[n])played.add(n);});
- if(Number.isFinite(saved.score))score=saved.score;
-}catch(e){console.warn('AtlasPlay saved progress could not be read',e);}
-function saveProgress(){
- try{localStorage.setItem('atlasplay-progress-v1',JSON.stringify({played:[...played],score}));}
- catch(e){console.warn('AtlasPlay progress could not be saved',e);}
+const chosen=new Set(), played=new Set(), retired=new Set();
+let current=null,questions=[],qi=0,earned=0,answered=false,geoLayer,selectedMode=null;
+function shuffled(items){
+ const copy=[...items];
+ for(let i=copy.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[copy[i],copy[j]]=[copy[j],copy[i]];}
+ return copy;
 }
-
+function makeDestinations(){
+ const anchors=['Belgium','Japan','Canada','Egypt'];
+ const previous=new Set(chosen);
+ const pool=shuffled(Object.keys(countries).filter(name=>!anchors.includes(name)));
+ const rotating=pool.slice(0,6);
+ if(rotating.every(name=>previous.has(name))&&pool.length>6)rotating[5]=pool[6];
+ chosen.clear();
+ [...anchors,...rotating].forEach(name=>chosen.add(name));
+}
+makeDestinations();
+function atlasCountryName(feature){
+ const p=feature.properties||{};
+ const name=p.ADMIN||p.name||'';
+ return ({'Türkiye':'Turkey','Viet Nam':'Vietnam'})[name]||name;
+}
 document.querySelectorAll('.mode-option').forEach(button=>{
  button.addEventListener('click',()=>{
   selectedMode=button.dataset.mode;
@@ -533,7 +537,6 @@ document.querySelectorAll('.mode-option').forEach(button=>{
   const mapPanel=document.getElementById('mapPanel');
   mapPanel.hidden=false;mapPanel.setAttribute('aria-hidden','false');
   renderCountryChoiceButtons();
-  document.getElementById('destinationHint').textContent='Mode selected: '+names[selectedMode]+'. Choose one of the 10 highlighted countries.';
   mapPanel.scrollIntoView({behavior:'smooth',block:'start'});
   if(atlasLeafletMap)requestAnimationFrame(()=>atlasLeafletMap.invalidateSize(true));
  });
@@ -544,7 +547,6 @@ try{
  window.atlasLeafletMap=atlasLeafletMap;
  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:7,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'}).addTo(atlasLeafletMap);
 }catch(mapInitError){console.warn('AtlasPlay atlasLeafletMap unavailable; country list remains usable.',mapInitError);}
-const totalCountries=Object.keys(countries).length;
 function renderCountryChoiceButtons(){
  const next=[...chosen].filter(name=>!retired.has(name));
  const choices=document.getElementById('countryChoices');
@@ -556,20 +558,13 @@ function renderCountryChoiceButtons(){
   button.onclick=()=>startCountry(name);
   choices.appendChild(button);
  });
- document.getElementById('destinationCount').textContent=`🌐 ${next.filter(name=>!played.has(name)).length} to discover · ${played.size} completed`;
- document.getElementById('destinationHint').textContent=next.length
-  ? 'Choose any country below or tap its highlighted area. Green countries are completed; you can replay them.'
-  : 'No countries are currently available.';
-}
+ }
 function refreshCountryChoices(){
- // Keep the original ten countries available; only completed countries are removed.
  renderCountryChoiceButtons();
  if(geoLayer)geoLayer.setStyle(styleFeature);
 }
-const scoreEl=document.getElementById('score'),playedEl=document.getElementById('played');
-scoreEl.textContent=score;playedEl.textContent=played.size+' / '+totalCountries;
 function styleFeature(f){
- const name=f.properties.ADMIN||f.properties.name;
+ const name=atlasCountryName(f);
  const done=played.has(name), target=chosen.has(name);
  return {
   color: done ? '#087f5b' : target ? '#d18b16' : '#9aabba',
@@ -579,20 +574,32 @@ function styleFeature(f){
  };
 }
 function onEach(f,layer){
- const name=f.properties.ADMIN||f.properties.name;
+ const name=atlasCountryName(f);
  layer.on({
   mouseover:e=>{if(chosen.has(name)&&!played.has(name))e.target.setStyle({fillColor:'#ffe09a',color:'#a96508',weight:3,fillOpacity:.95});},
   mouseout:e=>geoLayer.resetStyle(e.target),
   click:()=>{
    if(!chosen.has(name)||retired.has(name))return;
-   atlasLeafletMap.flyToBounds(layer.getBounds(),{padding:[35,35],duration:0.8,maxZoom:5});
-   setTimeout(()=>startCountry(name),450);
+   startCountry(name);
   }
  });
  layer.bindTooltip(name,{sticky:true});
 }
 renderCountryChoiceButtons(); // Keep country buttons playable even if the external atlasLeafletMap dataset is unavailable.
-fetch('https://cdn.jsdelivr.net/gh/datasets/geo-countries@master/data/countries.geojson').then(r=>{if(!r.ok)throw new Error('Map data unavailable');return r.json();}).then(data=>{if(!atlasLeafletMap)throw new Error('Map unavailable');geoLayer=L.geoJSON(data,{style:styleFeature,onEachFeature:onEach}).addTo(atlasLeafletMap);requestAnimationFrame(()=>atlasLeafletMap.invalidateSize());}).catch(()=>{document.querySelector('.maptop span').textContent='Map data could not load. Country buttons remain available.';});
+function showMapFallback(){
+ document.getElementById('map').hidden=true;
+ document.getElementById('mapFallback').hidden=false;
+ renderCountryChoiceButtons();
+}
+if(!atlasLeafletMap)showMapFallback();
+else fetch('https://cdn.jsdelivr.net/gh/datasets/geo-countries@master/data/countries.geojson')
+ .then(r=>{if(!r.ok)throw new Error('Map data unavailable');return r.json();})
+ .then(data=>{
+   if(!Array.isArray(data.features)||!data.features.length)throw new Error('No map shapes');
+   geoLayer=L.geoJSON(data,{style:styleFeature,onEachFeature:onEach}).addTo(atlasLeafletMap);
+   requestAnimationFrame(()=>atlasLeafletMap.invalidateSize());
+ })
+ .catch(showMapFallback);
 // Mode selection is registered before atlasLeafletMap setup so it remains responsive if the world map library fails.
 function startCountry(name){
  if(window.atlasSelectedMode)selectedMode=window.atlasSelectedMode;
@@ -621,7 +628,10 @@ document.getElementById('knowledgeModeBtn').onclick=()=>{
  document.getElementById('modePicker').hidden=true;
  document.getElementById('questionArea').hidden=false;
  document.getElementById('countrySub').textContent='Capital: '+countries[current].capital+' · 4 questions';
- questions=[...countries[current].qs].map(q=>({q,sort:Math.random()})).sort((a,b)=>a.sort-b.sort).slice(0,4).map(x=>x.q);
+ questions=shuffled(countries[current].qs).slice(0,4).map(q=>{
+  const order=shuffled(q[2].map((_,i)=>i));
+  return [q[0],q[1],order.map(i=>q[2][i]),order.indexOf(q[3]),q[4]];
+ });
  qi=0;earned=0;renderQuestion();
 };
 document.getElementById('partyModeBtn').onclick=()=>{
@@ -654,14 +664,14 @@ function renderPartyTurn(){
 }
 document.getElementById('startPartyBtn').onclick=()=>{
  partyPlayers=[document.getElementById('player1Name').value.trim()||'Player 1',document.getElementById('player2Name').value.trim()||'Player 2'];
- partyScores=[0,0];partyGuesses=[];partyRoundIndex=0;partyPlayerIndex=0;earned=0;partyQuestions=[...partyQuestionBank[current]].sort(()=>Math.random()-.5).slice(0,4);
+ partyScores=[0,0];partyGuesses=[];partyRoundIndex=0;partyPlayerIndex=0;earned=0;partyQuestions=shuffled(partyQuestionBank[current]).slice(0,4);
  document.getElementById('partySetup').hidden=true;document.getElementById('partyArea').hidden=false;
  document.getElementById('countrySub').textContent='Capital: '+countries[current].capital+' · Party challenge';
  renderPartyTurn();
 };
 let partyAdvanceLocked=false;
 document.getElementById('nextPartyBtn').onclick=()=>{
- if(partyAdvanceLocked)return;
+ if(partyAdvanceLocked||document.getElementById('nextPartyBtn').hidden)return;
  partyAdvanceLocked=true;
  const button=document.getElementById('nextPartyBtn');
  button.disabled=true;
@@ -686,7 +696,7 @@ document.getElementById('submitGuessBtn').onclick=()=>{
  if(partyPlayerIndex===0){
   partyPlayerIndex=1;document.getElementById('partyTurn').textContent='Pass the device to '+partyPlayers[1]+'.';
   document.getElementById('partyFeedback').textContent='Guess locked. Keep it secret!';
-  input.disabled=false;input.value='';document.getElementById('submitGuessBtn').textContent='Lock in second guess';
+  input.disabled=false;input.value='';input.focus({preventScroll:true});document.getElementById('submitGuessBtn').textContent='Lock in second guess';
  }else{
   const q=partyQuestions[partyRoundIndex],d0=Math.abs(partyGuesses[0]-q.answer),d1=Math.abs(partyGuesses[1]-q.answer);
   const winnerIndex=d0===d1?-1:(d0<d1?0:1);
@@ -702,9 +712,7 @@ document.getElementById('submitGuessBtn').onclick=()=>{
   document.getElementById('submitGuessBtn').hidden=true;
   document.getElementById('nextPartyBtn').hidden=false;
   if(partyRoundIndex===3){
-   earned=Math.max(partyScores[0],partyScores[1]);score=earned;scoreEl.textContent=score;
    document.getElementById('nextPartyBtn').textContent='Play another country →';
-   document.getElementById('nextPartyBtn').onclick=finishPartyAndReturnToMap;
   } else {
    document.getElementById('nextPartyBtn').textContent='Next round →';
    
@@ -720,7 +728,7 @@ function artFor(theme){
 function renderQuestion(){answered=false;const q=questions[qi];document.getElementById('progressBar').style.width=(qi/questions.length*100)+'%';
 document.getElementById('progressText').textContent=`QUESTION ${qi+1} / ${questions.length}`;
 const art=artFor(q[0]);document.getElementById('artEmoji').textContent=art[0];document.getElementById('artCaption').textContent=art[1];document.getElementById('qmeta').textContent=`QUESTION ${qi+1} OF ${questions.length} · ${q[0].toUpperCase()}`;document.getElementById('question').textContent=q[1];document.getElementById('feedback').textContent='';document.getElementById('nextBtn').disabled=true;document.getElementById('nextBtn').textContent=qi===questions.length-1?'See my result →':'Next question →';document.getElementById('answers').innerHTML='';q[2].forEach((a,i)=>{const b=document.createElement('button');b.type='button';b.className='answer';b.textContent=String.fromCharCode(65+i)+'. '+a;b.onclick=()=>choose(i,b);document.getElementById('answers').appendChild(b);});}
-function choose(i,btn){if(answered)return;answered=true;const q=questions[qi],buttons=[...document.querySelectorAll('.answer')];buttons.forEach((b,j)=>{b.disabled=true;if(j===q[3])b.classList.add('correct');});const correct=q[2][q[3]];if(i===q[3]){score+=10;earned+=10;document.getElementById('feedback').innerHTML='✅ <b>Correct!</b> '+q[4];}else{btn.classList.add('wrong');document.getElementById('feedback').innerHTML='❌ <b>Not quite.</b> Correct answer: <b>'+correct+'</b>. '+q[4];}scoreEl.textContent=score;document.getElementById('nextBtn').disabled=false;}
+function choose(i,btn){if(answered)return;answered=true;const q=questions[qi],buttons=[...document.querySelectorAll('.answer')];buttons.forEach((b,j)=>{b.disabled=true;if(j===q[3])b.classList.add('correct');});const correct=q[2][q[3]];if(i===q[3]){earned+=10;document.getElementById('feedback').innerHTML='✅ <b>Correct!</b> '+q[4];}else{btn.classList.add('wrong');document.getElementById('feedback').innerHTML='❌ <b>Not quite.</b> Correct answer: <b>'+correct+'</b>. '+q[4];}const next=document.getElementById('nextBtn');next.disabled=false;next.focus({preventScroll:true});}
 const nextButton = document.getElementById('nextBtn');
 nextButton.type = 'button';
 nextButton.onclick = function (event) {
@@ -732,35 +740,37 @@ nextButton.onclick = function (event) {
 function finish(){
  document.getElementById('modePicker').hidden=true;document.getElementById('partySetup').hidden=true;document.getElementById('partyArea').hidden=true;
  played.add(current);
- playedEl.textContent=played.size+' / '+totalCountries;
  document.getElementById('progressBar').style.width='100%';
  document.getElementById('questionArea').hidden=true;
  document.getElementById('result').hidden=false;
- saveProgress();
  renderCountryChoiceButtons();
- const remaining=[...chosen].filter(n=>!played.has(n)).length;
- document.getElementById('resultText').textContent=`You earned ${earned} points in ${current}. ${remaining===0?'You have completed all currently available countries.':'Your result is saved. Choose any of the other available countries when you are ready.'}`;
+ document.getElementById('resultText').textContent=`You earned ${earned} points in ${current}. Return to a fresh map to play again.`;
  if(geoLayer)geoLayer.setStyle(styleFeature);
 }
-function finishPartyAndReturnToMap(){
- // Party matches do not mark a country as completed in Knowledge Quiz progress.
- document.getElementById('partyArea').hidden=true;
- document.getElementById('partySetup').hidden=true;
- document.getElementById('questionArea').hidden=true;
- document.getElementById('result').hidden=true;
- document.getElementById('modePicker').hidden=true;
+function startFreshMap(){
+ for(const id of ['partyArea','partySetup','questionArea','result','modePicker','mixArea'])document.getElementById(id).hidden=true;
  document.getElementById('quiz').classList.remove('show');
- selectedMode='party';
- document.querySelectorAll('.mode-option').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode==='party')));
- const pill=document.getElementById('modeSelectedPill');
- if(pill)pill.textContent='Selected: Party Mode';
+ played.clear();retired.clear();current=null;questions=[];qi=0;earned=0;answered=false;
+ partyScores=[0,0];partyGuesses=[];partyRoundIndex=0;partyPlayerIndex=0;partyQuestions=[];
+ makeDestinations();refreshCountryChoices();
  const mapPanel=document.getElementById('mapPanel');
- mapPanel.hidden=false;mapPanel.setAttribute('aria-hidden','false');
  mapPanel.scrollIntoView({behavior:'smooth',block:'start'});
- if(typeof atlasLeafletMap!=='undefined'&&atlasLeafletMap)requestAnimationFrame(()=>atlasLeafletMap.invalidateSize(true));
+ if(atlasLeafletMap){atlasLeafletMap.setView([22,12],2,{animate:false});requestAnimationFrame(()=>atlasLeafletMap.invalidateSize());}
 }
+function finishPartyAndReturnToMap(){startFreshMap();}
 document.getElementById('replayBtn').hidden=true;
-document.getElementById('backBtn').onclick=()=>{document.getElementById('quiz').classList.remove('show');document.getElementById('mapPanel').scrollIntoView({behavior:'smooth',block:'start'});};
+document.getElementById('backBtn').onclick=startFreshMap;
+function enterToLock(inputId,buttonId){
+ const input=document.getElementById(inputId);
+ input.addEventListener('keydown',e=>{
+  if(e.key!=='Enter'||e.isComposing)return;
+  e.preventDefault();
+  const button=document.getElementById(buttonId);
+  if(!e.repeat&&!input.disabled&&!button.disabled&&!button.hidden)button.click();
+ });
+}
+enterToLock('partyGuess','submitGuessBtn');
+enterToLock('mixEstimate','mixSubmitEstimate');
 </script>
 
 <script>
