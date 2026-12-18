@@ -849,36 +849,69 @@ $('mixNextBtn').onclick=()=>{if(index<3){index++;render();}else{$('mixArea').hid
 
 
 <script>
-/* Runtime recovery: ensure mode state reaches the quiz and restore Leaflet if its CDN failed. */
+/* Reliable map bootstrap: wait for DOM and Leaflet, then initialise exactly once. */
 (function(){
-  document.querySelectorAll('.mode-option').forEach(function(btn){
-    btn.addEventListener('click',function(){window.atlasSelectedMode=btn.dataset.mode;try{selectedMode=btn.dataset.mode;}catch(e){}});
-  });
-  document.querySelectorAll('.country-choice').forEach(function(btn){
-    btn.addEventListener('click',function(){
-      var n=(btn.textContent||'').replace(/^\\S+\\s+/,'').trim();
-      if(window.atlasSelectedMode){try{selectedMode=window.atlasSelectedMode;}catch(e){}}
-    });
-  });
-  function bootMap(){
-    if(!window.L)return;
-    if(typeof map!=='undefined' && map){try{map.invalidateSize();}catch(e){}return;}
-    try{
-      map=L.map('map',{scrollWheelZoom:false,worldCopyJump:true,zoomControl:true}).setView([22,12],2);
-      window.atlasMap=map;
-      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:7,attribution:'&copy; OpenStreetMap'}).addTo(map);
-      fetch('https://cdn.jsdelivr.net/gh/datasets/geo-countries@master/data/countries.geojson')
-        .then(function(r){if(!r.ok)throw new Error('Map data unavailable');return r.json();})
-        .then(function(data){geoLayer=L.geoJSON(data,{style:styleFeature,onEachFeature:onEach}).addTo(map);map.invalidateSize();})
-        .catch(function(e){console.warn('AtlasPlay map data fallback:',e);});
-    }catch(e){console.warn('AtlasPlay map boot failed:',e);}
-  }
-  if(window.L){bootMap();}
-  else{
-    var css=document.createElement('link');css.rel='stylesheet';css.href='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(css);
-    var js=document.createElement('script');js.src='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js';js.onload=bootMap;document.head.appendChild(js);
-  }
-  if(typeof window.startCountry!=='function' && typeof startCountry==='function')window.startCountry=startCountry;
+ function showMapError(message){
+   const el=document.querySelector('.maptop span');
+   if(el)el.textContent=message;
+ }
+ function initAtlasMap(){
+   const el=document.getElementById('map');
+   if(!el){showMapError('World map container not found.');return;}
+   if(!window.L){showMapError('Loading world map…');return;}
+   try{
+     if(el._leaflet_id && typeof map!=='undefined' && map){
+       map.invalidateSize(true);
+     }else{
+       map=L.map(el,{scrollWheelZoom:false,worldCopyJump:true,zoomControl:true}).setView([22,12],2);
+       window.atlasMap=map;
+     }
+     if(!el.dataset.atlasTiles){
+       L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
+         maxZoom:8,
+         attribution:'&copy; OpenStreetMap contributors',
+         crossOrigin:true
+       }).addTo(map);
+       el.dataset.atlasTiles='1';
+     }
+     if(!window.atlasGeoJsonLoading && !window.atlasGeoJsonLoaded){
+       window.atlasGeoJsonLoading=true;
+       fetch('https://raw.githubusercontent.com/datasets/geo-countries/master/data/countries.geojson')
+         .then(function(r){if(!r.ok)throw new Error('Country boundaries request failed: '+r.status);return r.json();})
+         .then(function(data){
+           if(!geoLayer)geoLayer=L.geoJSON(data,{style:styleFeature,onEachFeature:onEach}).addTo(map);
+           window.atlasGeoJsonLoaded=true;
+           map.invalidateSize(true);
+           showMapError('Choose a highlighted country on the map or use the country buttons above.');
+         })
+         .catch(function(err){
+           console.error('AtlasPlay country boundaries:',err);
+           showMapError('World map loaded, but country outlines could not load. Use the country buttons above.');
+         })
+         .finally(function(){window.atlasGeoJsonLoading=false;});
+     }
+     requestAnimationFrame(function(){map.invalidateSize(true);});
+   }catch(err){
+     console.error('AtlasPlay map initialisation:',err);
+     showMapError('World map failed to initialise. Country buttons remain available.');
+   }
+ }
+ function loadLeaflet(){
+   if(window.L){initAtlasMap();return;}
+   showMapError('Loading interactive world map…');
+   if(!document.querySelector('script[data-atlas-leaflet]')){
+     const css=document.createElement('link');
+     css.rel='stylesheet';css.href='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css';
+     document.head.appendChild(css);
+     const js=document.createElement('script');
+     js.dataset.atlasLeaflet='1';js.src='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js';
+     js.onload=initAtlasMap;
+     js.onerror=function(){showMapError('Map library could not load. Please check your connection.');};
+     document.head.appendChild(js);
+   }
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',loadLeaflet,{once:true});
+ else loadLeaflet();
 })();
 </script>
 </body></html>
