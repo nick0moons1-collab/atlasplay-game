@@ -263,6 +263,7 @@ window.atlasChooseMode=function(mode){
  const names={knowledge:'Knowledge Quiz',party:'Party Mode'};
  if(!names[mode])return;
  window.atlasSelectedMode=mode;
+ try{selectedMode=mode;}catch(e){}
  document.querySelectorAll('.mode-option').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.mode===mode));});
  const pill=document.getElementById('modeSelectedPill');
  const notice=document.getElementById('modeNotice');
@@ -524,6 +525,7 @@ renderCountryChoiceButtons(); // Keep country buttons playable even if the exter
 fetch('https://raw.githubusercontent.com/datasets/geo-countries/master/data/countries.geojson').then(r=>{if(!r.ok)throw new Error('Map data unavailable');return r.json();}).then(data=>{if(!map)throw new Error('Map unavailable');geoLayer=L.geoJSON(data,{style:styleFeature,onEachFeature:onEach}).addTo(map);requestAnimationFrame(()=>map.invalidateSize());}).catch(()=>{document.querySelector('.maptop span').textContent='Map preview unavailable — use the country buttons above to play.';});
 // Mode selection is registered before map setup so it remains responsive if the map library fails.
 function startCountry(name){
+ if(window.atlasSelectedMode)selectedMode=window.atlasSelectedMode;
  if(!countries[name]||!chosen.has(name)||played.has(name)||retired.has(name))return;
  if(!selectedMode){
   document.getElementById('modeNotice').textContent='Choose a game mode above before selecting a country.';
@@ -845,4 +847,37 @@ $('mixNextBtn').onclick=()=>{if(index<3){index++;render();}else{$('mixArea').hid
 })();
 </script>
 
+
+<script>
+/* Runtime recovery: ensure mode state reaches the quiz and restore Leaflet if its CDN failed. */
+(function(){
+  document.querySelectorAll('.mode-option').forEach(function(btn){
+    btn.addEventListener('click',function(){window.atlasSelectedMode=btn.dataset.mode;try{selectedMode=btn.dataset.mode;}catch(e){}});
+  });
+  document.querySelectorAll('.country-choice').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var n=(btn.textContent||'').replace(/^\\S+\\s+/,'').trim();
+      if(window.atlasSelectedMode){try{selectedMode=window.atlasSelectedMode;}catch(e){}}
+    });
+  });
+  function bootMap(){
+    if(!window.L || typeof map!=='undefined' && map)return;
+    try{
+      map=L.map('map',{scrollWheelZoom:false,worldCopyJump:true,zoomControl:true}).setView([22,12],2);
+      window.atlasMap=map;
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:7,attribution:'&copy; OpenStreetMap'}).addTo(map);
+      fetch('https://raw.githubusercontent.com/datasets/geo-countries/master/data/countries.geojson')
+        .then(function(r){if(!r.ok)throw new Error('Map data unavailable');return r.json();})
+        .then(function(data){geoLayer=L.geoJSON(data,{style:styleFeature,onEachFeature:onEach}).addTo(map);map.invalidateSize();})
+        .catch(function(e){console.warn('AtlasPlay map data fallback:',e);});
+    }catch(e){console.warn('AtlasPlay map boot failed:',e);}
+  }
+  if(window.L){bootMap();}
+  else{
+    var css=document.createElement('link');css.rel='stylesheet';css.href='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(css);
+    var js=document.createElement('script');js.src='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js';js.onload=bootMap;document.head.appendChild(js);
+  }
+  if(typeof window.startCountry!=='function' && typeof startCountry==='function')window.startCountry=startCountry;
+})();
+</script>
 </body></html>
