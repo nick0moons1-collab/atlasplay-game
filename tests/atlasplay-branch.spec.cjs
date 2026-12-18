@@ -12,7 +12,7 @@ const OUT='test-results'; fs.mkdirSync(OUT,{recursive:true});
   await page.waitForTimeout(1500);
   await page.locator('.mode-option[data-mode="knowledge"]').click();
   await page.waitForFunction(()=>typeof countries==='object'&&typeof atlasPilotCountries!=='undefined',{timeout:25000});
-  const pilot=await page.evaluate(()=>({names:[...atlasPilotCountries],counts:Object.fromEntries([...atlasPilotCountries].map(n=>[n,countries[n].qs.length])),types:Object.fromEntries([...atlasPilotCountries].map(n=>[n,[...new Set(countries[n].qs.map(q=>q[0]))]]))}));
+  const totalCountries=await page.evaluate(()=>Object.keys(countries).length);\n  check('All 195 countries remain playable',totalCountries>=195,String(totalCountries));\n  const pilot=await page.evaluate(()=>({names:[...atlasPilotCountries],counts:Object.fromEntries([...atlasPilotCountries].map(n=>[n,countries[n].qs.length])),types:Object.fromEntries([...atlasPilotCountries].map(n=>[n,[...new Set(countries[n].qs.map(q=>q[0]))]]))}));
   check('Pilot bank contains at least ten countries with eight questions each',pilot.names.length>=10&&['Ghana','Dominica','Nauru','Antigua and Barbuda'].every(n=>pilot.counts[n]===8),JSON.stringify(pilot.counts));
   check('Four distinct question types in Ghana and Dominica', ['Ghana','Dominica'].every(n=>['Map clue','Culture / language','Deduction','Knowledge'].every(t=>pilot.types[n].includes(t))),JSON.stringify({Ghana:pilot.types.Ghana,Dominica:pilot.types.Dominica}));
   const runSolo=async country=>{
