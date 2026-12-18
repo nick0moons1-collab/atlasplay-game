@@ -115,7 +115,7 @@ async function partyRound(page,round,firstEnter,secondEnter){
  try{
   // Desktop Knowledge Quiz: map-first, map click, keyboard answer, four complete questions.
   {
-   const {context,page,errors}=await openPage(browser,false);
+   const {context,page,errors,consoleErrors}=await openPage(browser,false);
    try{
     if(await page.locator('.stats').count())throw new Error('Stats cards still present');
     await chooseMode(page,'knowledge');
@@ -131,7 +131,7 @@ async function partyRound(page,round,firstEnter,secondEnter){
     if(await page.locator('#quiz').evaluate(e=>e.classList.contains('show')))throw new Error('Map did not return after result');
     const refreshed=await page.evaluate(()=>[...chosen]);
     if(refreshed.length!==10||refreshed.some(n=>firstDestinations.includes(n)))throw new Error('Fresh map did not rotate to ten different countries: '+refreshed.join(', '));
-    if(errors.some(e=>/t\\.addLayer|Could not initialise map/i.test(e)))throw new Error('Map initialisation runtime error: '+errors.join(' | '));
+    if(errors.some(e=>/addLayer is not a function|Could not initialise map/i.test(e))||consoleErrors.some(e=>/addLayer is not a function|Could not initialise map/i.test(e)))throw new Error('Map initialisation runtime error: '+[...errors,...consoleErrors].join(' | '));
     log('Desktop Knowledge Quiz Belgium complete and map refresh',errors.length?'FAIL':'PASS',errors.join(' | '));
    }catch(e){log('Desktop Knowledge Quiz Belgium complete','FAIL',String(e));await page.screenshot({path:path.join(OUT,'desktop-knowledge-failure.png'),fullPage:true}).catch(()=>{});}
    await context.close();
