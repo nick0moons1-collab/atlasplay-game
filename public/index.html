@@ -933,8 +933,11 @@ atlasPilotBank["Dominica"]=[
 window.atlasPilotCountries=new Set(Object.keys(atlasPilotBank));
 for(const [country,qs] of Object.entries(atlasPilotBank)){
  if(!countries[country]||qs.length!==8)throw new Error('Pilot bank missing or incomplete: '+country);
- const counts={};
- for(const q of qs){if(q[2].length!==4||!Number.isInteger(q[3])||q[3]<0||q[3]>3||!q[5])throw new Error('Invalid question: '+country);counts[q[0]]=(counts[q[0]]||0)+1;}
+ const counts={},stems=new Set();
+ for(const q of qs){
+  if(q.length<6||q[2].length!==4||new Set(q[2]).size!==4||!Number.isInteger(q[3])||q[3]<0||q[3]>3||!q[4]||!/^https:\/\//.test(q[5])||stems.has(q[1]))throw new Error('Invalid or duplicate sourced question: '+country+' / '+q[1]);
+  stems.add(q[1]);counts[q[0]]=(counts[q[0]]||0)+1;
+ }
  for(const type of ['Map clue','Culture / language','Deduction','Knowledge'])if(counts[type]!==2)throw new Error('Expected two '+type+' questions: '+country);
  countries[country].qs=qs.map(q=>q.slice(0,5));
 }
