@@ -1,0 +1,183 @@
+const { chromium, devices } = require('playwright');
+const fs = require('fs');
+const path = require('path');
+const BASE = 'https://atlasplay-game.nick0moons1.workers.dev/';
+const OUT = 'test-results';
+fs.mkdirSync(OUT, {recursive:true});
+const report = [];
+function log(name,status,detail=''){ report.push({name,status,detail}); console.log(status.toUpperCase()+': '+name+(detail?' — '+detail:'')); }
+async function openPage(browser, mobile=false, routes=null){
+ const context=await browser.newContext(mobile?{...devices['iPhone 13'], viewport:{width:390,height:844}}:{viewport:{width:1440,height:1000}});
+ if(routes) await routes(context);
+ const page=await context.newPage();
+ const errors=[];
+ page.on('pageerror',e=>errors.push(String(e)));
+ page.on('console',m=>{if(m.type()==='error')errors.push('console: '+m.text());});
+ await page.goto(BASE,{waitUntil:'domcontentloaded',timeout:60000});
+ await page.waitForTimeout(2500);
+ return {context,page,errors};
+}
+async function waitMap(page){
+ await page.waitForFunction(()=>window.atlasLeafletMap && document.querySelectorAll('#map .leaflet-interactive').length>0,{timeout:30000});
+}
+async function clickCountryMap(page,name){
+ await waitMap(page);
+ const pt=await page.evaluate((name)=>{
+  const map=window.atlasLeafletMap;let found=null;
+  map.eachLayer(group=>{
+   if(group && typeof group.eachLayer==='function') group.eachLayer(layer=>{
+    const p=layer.feature&&layer.feature.properties||{};
+    if((p.ADMIN||p.name)===name) found=layer;
+   });
+  });
+  if(!found)return null;
+  const c=found.getBounds().getCenter(),p=map.latLngToContainerPoint(c),r=map.getContainer().getBoundingClientRect();
+  return {x:r.left+p.x,y:r.top+p.y};
+ },name);
+ if(!pt)throw new Error('Country polygon not found on live map: '+name);
+ await page.mouse.click(pt.x,pt.y);
+}
+async function chooseMode(page,mode){
+ await page.locator('.mode-option[data-mode="'+mode+'"]').click();
+}
+async function knowledgeRound(page){
+ await page.locator('#questionArea').waitFor({state:'visible'});
+ for(let q=1;q<=4;q++){
+  const answers=page.locator('#answers .answer');
+  const count=await answers.count();
+  if(count!==4)throw new Error('Question '+q+' has '+count+' options');
+  const next=page.locator('#nextBtn');
+  if(!(await next.isDisabled()))throw new Error('Next enabled before answer');
+  if(q===1){ await answers.nth(0).focus(); await page.keyboard.press('Enter'); }
+  else await answers.nth(0).click();
+  await page.locator('#feedback').waitFor();
+  if(!(await next.isEnabled()))throw new Error('Next did not enable after answer');
+  const correctCount=await page.locator('#answers .answer.correct').count();
+  if(correctCount!==1)throw new Error('Correct answer marker missing after shuffled options');
+  if(q<4){await next.click();await page.waitForTimeout(120);}
+  else await next.click();
+ }
+ await page.locator('#result').waitFor({state:'visible'});
+ if(!(await page.locator('#resultText').innerText()).includes('points'))throw new Error('Result score missing');
+}
+async function enterGuess(page,value,viaEnter){
+ const input=page.locator('#partyGuess');
+ await input.fill(String(value));
+ if(viaEnter)await input.press('Enter');
+ else await page.locator('#submitGuessBtn').click();
+}
+async function partyRound(page,round,firstEnter,secondEnter){
+ await page.locator('#partyRound').waitFor();
+ if(!(await page.locator('#partyRound').innerText()).includes(String(round)))throw new Error('Round counter incorrect: '+await page.locator('#partyRound').innerText());
+ const input=page.locator('#partyGuess');
+ await input.fill('4');
+ if(firstEnter)await input.press('Enter');else await page.locator('#submitGuessBtn').click();
+ const interim=await page.locator('#partyFeedback').innerText();
+ if(!interim.includes('Keep it secret'))throw new Error('First guess was not held privately');
+ if(interim.includes('4'))throw new Error('First guess leaked before second lock');
+ await input.fill('42');
+ if(secondEnter)await input.press('Enter');else await page.locator('#submitGuessBtn').click();
+ const reveal=await page.locator('#partyFeedback').innerText();
+ if(!reveal.includes('4')||!reveal.includes('42'))throw new Error('Both guesses not revealed');
+ if(!reveal.includes('TOTAL SCORE'))throw new Error('Running score missing');
+ if(round<4){
+  const next=page.locator('#nextPartyBtn');
+  await next.waitFor({state:'visible'});
+  await next.click();
+  await page.waitForTimeout(100);
+  if((await page.locator('#partyRound').innerText()).includes(String(round)))throw new Error('Next round did not advance');
+ }else{
+  if(!reveal.includes('FINAL SCORE'))throw new Error('Final score missing');
+  if(!reveal.includes('WINS THE MATCH')&&!reveal.includes('MATCH DRAW'))throw new Error('Winner or tie missing');
+ }
+}
+(async()=>{
+ const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+ try{
+  // Desktop Knowledge Quiz: map-first, map click, keyboard answer, four complete questions.
+  {
+   const {context,page,errors}=await openPage(browser,false);
+   try{
+    if(await page.locator('.stats').count())throw new Error('Stats cards still present');
+    await chooseMode(page,'knowledge');
+    await waitMap(page);
+    if(await page.locator('#countryChoices .country-choice:visible').count())throw new Error('Country button strip visible while map works');
+    await page.screenshot({path:path.join(OUT,'desktop-clean-map.png'),fullPage:true});
+    await clickCountryMap(page,'Belgium');
+    await knowledgeRound(page);
+    await page.screenshot({path:path.join(OUT,'desktop-knowledge-result.png'),fullPage:true});
+    await page.locator('#backBtn').click();
+    await page.waitForTimeout(500);
+    if(await page.locator('#quiz').evaluate(e=>e.classList.contains('show')))throw new Error('Map did not return after result');
+    log('Desktop Knowledge Quiz Belgium complete',errors.length?'FAIL':'PASS',errors.join(' | '));
+   }catch(e){log('Desktop Knowledge Quiz Belgium complete','FAIL',String(e));await page.screenshot({path:path.join(OUT,'desktop-knowledge-failure.png'),fullPage:true}).catch(()=>{});}
+   await context.close();
+  }
+  // Desktop Party Canada: four rounds, Enter and click paths, replay another country at 0-0.
+  {
+   const {context,page,errors}=await openPage(browser,false);
+   try{
+    await chooseMode(page,'party');await waitMap(page);await clickCountryMap(page,'Canada');
+    await page.locator('#partySetup').waitFor({state:'visible'});
+    await page.locator('#player1Name').fill('Alex');await page.locator('#player2Name').fill('Sam');
+    await page.locator('#startPartyBtn').click();await page.locator('#partyArea').waitFor({state:'visible'});
+    for(let r=1;r<=4;r++)await partyRound(page,r,r===1,r===1?true:r===2?false:true);
+    await page.screenshot({path:path.join(OUT,'desktop-party-final.png'),fullPage:true});
+    await page.locator('#nextPartyBtn').click();
+    await page.waitForTimeout(500);
+    if(!(await page.locator('#map').isVisible()))throw new Error('Play another country did not return to map');
+    const before=new Set(await page.locator('#countryChoices .country-choice').allTextContents());
+    const nextCountry=[...before].map(x=>x.replace(/^\S+\s*/, '').trim()).find(x=>x&&x!=='Canada');
+    if(!nextCountry)throw new Error('No different country available');
+    await clickCountryMap(page,nextCountry);
+    await page.locator('#partySetup').waitFor({state:'visible'});
+    await page.locator('#startPartyBtn').click();
+    await page.locator('#partyArea').waitFor({state:'visible'});
+    if(!(await page.locator('#partyRound').innerText()).includes('1'))throw new Error('Second match did not start at round 1');
+    await enterGuess(page,10,true);await enterGuess(page,20,false);
+    const reveal=await page.locator('#partyFeedback').innerText();
+    if(!reveal.includes('TOTAL SCORE')||!reveal.includes('Alex: 0 points')||!reveal.includes('Sam: 0 points'))throw new Error('Second match scores not reset to 0-0');
+    await page.screenshot({path:path.join(OUT,'desktop-party-new-country-round1.png'),fullPage:true});
+    log('Desktop Party Mode Canada and rematch',errors.length?'FAIL':'PASS',errors.join(' | '));
+   }catch(e){log('Desktop Party Mode Canada and rematch','FAIL',String(e));await page.screenshot({path:path.join(OUT,'desktop-party-failure.png'),fullPage:true}).catch(()=>{});}
+   await context.close();
+  }
+  // Mobile Party setup, question, result readability and viewport overflow.
+  {
+   const {context,page,errors}=await openPage(browser,true);
+   try{
+    await chooseMode(page,'party');await waitMap(page);await clickCountryMap(page,'Canada');
+    await page.locator('#partySetup').waitFor({state:'visible'});
+    await page.locator('#startPartyBtn').click();await page.locator('#partyArea').waitFor({state:'visible'});
+    const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth);
+    if(overflow)throw new Error('Horizontal overflow on mobile');
+    await page.screenshot({path:path.join(OUT,'mobile-party-question.png'),fullPage:true});
+    await enterGuess(page,4,true);await enterGuess(page,42,false);
+    await page.screenshot({path:path.join(OUT,'mobile-party-reveal.png'),fullPage:true});
+    log('Mobile Party setup, question and reveal',errors.length?'FAIL':'PASS',errors.join(' | '));
+   }catch(e){log('Mobile Party setup, question and reveal','FAIL',String(e));await page.screenshot({path:path.join(OUT,'mobile-failure.png'),fullPage:true}).catch(()=>{});}
+   await context.close();
+  }
+  // Simulated map data outage: fallback country buttons should become visible and open a real quiz.
+  {
+   const {context,page,errors}=await openPage(browser,false,async c=>{
+    await c.route('https://cdn.jsdelivr.net/gh/datasets/geo-countries@master/data/countries.geojson',r=>r.abort());
+   });
+   try{
+    await chooseMode(page,'knowledge');
+    await page.locator('#mapFallback').waitFor({state:'visible',timeout:20000});
+    const buttons=page.locator('#countryChoices .country-choice');
+    if(await buttons.count()!==10)throw new Error('Fallback does not show ten countries');
+    await buttons.first().click();
+    await page.locator('#questionArea').waitFor({state:'visible'});
+    if(await page.locator('#answers .answer').count()!==4)throw new Error('Fallback button did not open a real four-option quiz');
+    log('Map failure fallback opens quiz',errors.length?'FAIL':'PASS',errors.join(' | '));
+   }catch(e){log('Map failure fallback opens quiz','FAIL',String(e));await page.screenshot({path:path.join(OUT,'fallback-failure.png'),fullPage:true}).catch(()=>{});}
+   await context.close();
+  }
+ }finally{await browser.close();}
+ fs.writeFileSync(path.join(OUT,'report.json'),JSON.stringify(report,null,2));
+ const failed=report.filter(x=>x.status==='FAIL');
+ console.log('FINAL REPORT',JSON.stringify(report,null,2));
+ if(failed.length)process.exitCode=1;
+})();
