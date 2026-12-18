@@ -230,6 +230,13 @@ footer{color:#85939d}
 .mode-select-panel{position:relative;z-index:20;isolation:isolate}
 .mode-select-grid,.mode-option{position:relative;z-index:21;pointer-events:auto;touch-action:manipulation}
 .mode-option{cursor:pointer;user-select:none;-webkit-tap-highlight-color:rgba(40,130,150,.22)}
+
+/* Recovery: keep the complete game entry screen and world map visible */
+#mapPanel{display:block!important;visibility:visible!important;opacity:1!important}
+.mode-select-panel{display:block!important;visibility:visible!important;opacity:1!important;position:relative;z-index:50}
+.mode-select-grid,.mode-option{visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+.country-card.show{display:block!important;visibility:visible!important}
+#map{display:block!important;min-height:380px}
 </style>
 </head>
 <body>
@@ -267,7 +274,7 @@ window.atlasChooseMode=function(mode){
 };
 </script>
 
-<section class="panel" id="mapPanel" hidden aria-hidden="true"><div class="maptop"><div><b>Where shall we go?</b><br><span>First choose your game mode above, then select a glowing country.</span></div><span id="destinationCount">🌐 10 places to discover</span></div><div class="mapintro"><strong>STEP 2 · PICK YOUR DESTINATION</strong><span id="destinationHint">10 glowing regions · tap any highlighted country</span></div><div id="countryChoices" class="country-choices" aria-label="Available countries"></div><div id="map" role="application" aria-label="Interactive world map"></div><div class="legend"><span><i class="dot"></i> Ready to explore</span><span>🟢 Completed country</span><span>Tap a highlighted country to play</span></div></section>
+<section class="panel" id="mapPanel" aria-hidden="false"><div class="maptop"><div><b>Where shall we go?</b><br><span>First choose your game mode above, then select a glowing country.</span></div><span id="destinationCount">🌐 10 places to discover</span></div><div class="mapintro"><strong>STEP 2 · PICK YOUR DESTINATION</strong><span id="destinationHint">10 glowing regions · tap any highlighted country</span></div><div id="countryChoices" class="country-choices" aria-label="Available countries"></div><div id="map" role="application" aria-label="Interactive world map"></div><div class="legend"><span><i class="dot"></i> Ready to explore</span><span>🟢 Completed country</span><span>Tap a highlighted country to play</span></div></section>
 <section class="country-card" id="quiz">
  <div class="country-head"><div class="flag" id="flag"></div><div><h2 id="countryName"></h2><p id="countrySub">4 questions</p></div></div>
  <div class="progressline"><span>YOUR JOURNEY</span><span id="progressText">QUESTION 1 / 4</span></div><div class="progress"><div id="progressBar"></div></div>
