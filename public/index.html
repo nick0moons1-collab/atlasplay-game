@@ -529,7 +529,7 @@ function makeDestinations(newMode=false){
  const all=selectedMode==='party'?partyDestinations:Object.keys(countries),previous=new Set(newMode?[]:chosen);
  let next;
  if(previous.size===0){
-  const anchors=['Belgium','Japan','Canada','Egypt'];
+  const anchors=['Belgium','Japan','Canada','Egypt','Nauru','Antigua and Barbuda'];
   const newcomers=selectedMode==='knowledge'?shuffled(all.filter(n=>!partyCountrySet.has(n))).slice(0,3):[];
   const fixed=[...anchors,...newcomers];
   next=[...fixed,...shuffled(all.filter(n=>!fixed.includes(n))).slice(0,10-fixed.length)];
