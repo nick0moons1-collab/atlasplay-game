@@ -633,14 +633,23 @@ function startCountry(name){
  else if(selectedMode==='party')document.getElementById('partyModeBtn').click();
  
 }
+const belgiumSoloPilot=[
+ ['MAP CLUE','On this map, Belgium is highlighted. Which country borders Belgium directly to the north?',['Netherlands','France','Germany','Luxembourg'],0,'The Netherlands shares Belgium’s northern border.','data:image/svg+xml;charset=UTF-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360"><rect width="640" height="360" fill="#eaf2f4"/><path d="M0 0H640V360H0Z" fill="#eaf2f4"/><path d="M220 40l100-15 80 50-25 75-95 15-70-55z" fill="#d8e2e8" stroke="#718797" stroke-width="4"/><path d="M220 130l95 35-20 100-100 35-55-80z" fill="#19a99b" stroke="#087f83" stroke-width="5"/><path d="M320 25l130 15 70 90-60 75-110-35 25-75z" fill="#d8e2e8" stroke="#718797" stroke-width="4"/><path d="M195 275l100-10 65 65H165z" fill="#d8e2e8" stroke="#718797" stroke-width="4"/><text x="330" y="95" font-size="25" font-family="Arial" fill="#20394d">Netherlands</text><text x="80" y="210" font-size="25" font-family="Arial" fill="#20394d">Belgium</text><text x="450" y="240" font-size="22" font-family="Arial" fill="#20394d">Germany</text><text x="30" y="320" font-size="22" font-family="Arial" fill="#20394d">France</text></svg>'),'Simplified original Benelux map'],
+ ['PHOTO CLUE','Which landmark is shown in this photograph from Brussels?',['Atomium','Manneken Pis','Grand Place','Mont des Arts'],0,'The Atomium was built for the 1958 World’s Fair in Brussels.','https://commons.wikimedia.org/wiki/Special:FilePath/The_Atomium,_Brussels.jpg?width=1200','Atomium in Brussels'],
+ ['CULTURE & LANGUAGE','Which three languages are official in Belgium?',['Dutch, French and German','Dutch, French and English','French, German and Italian','Dutch, German and Spanish'],0,'Belgium recognises Dutch, French and German as official languages.'],
+ ['CONNECT THE FACTS','Belgium has three official languages, but Brussels is officially bilingual in Dutch and French. Which Belgian official language is not official in Brussels?',['German','Dutch','French','All three are official in Brussels'],0,'German is an official language of Belgium, while Brussels’ official languages are Dutch and French.']
+];
 document.getElementById('knowledgeModeBtn').onclick=()=>{
  document.getElementById('modePicker').hidden=true;
  document.getElementById('questionArea').hidden=false;
  document.getElementById('countrySub').textContent='Capital: '+countries[current].capital+' · 4 questions';
- questions=shuffled(countries[current].qs).slice(0,4).map(q=>{
+ const source=current==='Belgium'?belgiumSoloPilot:countries[current].qs;
+ questions=shuffled(source).slice(0,4).map(q=>{
   const order=shuffled(q[2].map((_,i)=>i));
-  return [q[0],q[1],order.map(i=>q[2][i]),order.indexOf(q[3]),q[4]];
+  return [q[0],q[1],order.map(i=>q[2][i]),order.indexOf(q[3]),q[4],q[5]||null,q[6]||null];
  });
+ // Keep the Belgium pilot's deliberate learning sequence rather than shuffling its four distinct formats.
+ if(current==='Belgium')questions=belgiumSoloPilot.map(q=>{const order=shuffled(q[2].map((_,i)=>i));return [q[0],q[1],order.map(i=>q[2][i]),order.indexOf(q[3]),q[4],q[5]||null,q[6]||null];});
  qi=0;earned=0;renderQuestion();
 };
 document.getElementById('partyModeBtn').onclick=()=>{
@@ -736,7 +745,8 @@ function artFor(theme){
 }
 function renderQuestion(){answered=false;const q=questions[qi];document.getElementById('progressBar').style.width=(qi/questions.length*100)+'%';
 document.getElementById('progressText').textContent=`QUESTION ${qi+1} / ${questions.length}`;
-const art=artFor(q[0]);document.getElementById('artEmoji').textContent=art[0];document.getElementById('artCaption').textContent=art[1];document.getElementById('qmeta').textContent=`QUESTION ${qi+1} OF ${questions.length} · ${q[0].toUpperCase()}`;document.getElementById('question').textContent=q[1];document.getElementById('feedback').textContent='';document.getElementById('nextBtn').disabled=true;document.getElementById('nextBtn').textContent=qi===questions.length-1?'See my result →':'Next question →';document.getElementById('answers').innerHTML='';q[2].forEach((a,i)=>{const b=document.createElement('button');b.type='button';b.className='answer';b.textContent=String.fromCharCode(65+i)+'. '+a;b.onclick=()=>choose(i,b);document.getElementById('answers').appendChild(b);});}
+const art=artFor(q[0]);const artBox=document.querySelector('.question-art');document.getElementById('artEmoji').hidden=!!q[5];document.getElementById('artCaption').textContent=q[6]||art[1];if(q[5]){const img=document.createElement('img');img.src=q[5];img.alt=q[6]||'Question visual clue';img.style.cssText='width:100%;height:100%;min-height:220px;object-fit:contain;position:absolute;inset:0;padding:12px';img.onerror=()=>{img.remove();if(current==='Belgium'&&qi===1){const fallback=['LANDMARK KNOWLEDGE','Which famous Brussels landmark was built for the 1958 World’s Fair?',['Atomium','Manneken Pis','Grand Place','Mont des Arts'],0,'The Atomium was created for Expo 58 in Brussels.'];questions[qi]=fallback;renderQuestion();}};artBox.appendChild(img);}else{document.getElementById('artEmoji').hidden=false;document.getElementById('artEmoji').textContent=art[0];}
+document.getElementById('qmeta').textContent=`QUESTION ${qi+1} OF ${questions.length} · ${q[0].toUpperCase()}`;document.getElementById('question').textContent=q[1];document.getElementById('feedback').textContent='';document.getElementById('nextBtn').disabled=true;document.getElementById('nextBtn').textContent=qi===questions.length-1?'See my result →':'Next question →';document.getElementById('answers').innerHTML='';q[2].forEach((a,i)=>{const b=document.createElement('button');b.type='button';b.className='answer';b.textContent=String.fromCharCode(65+i)+'. '+a;b.onclick=()=>choose(i,b);document.getElementById('answers').appendChild(b);});}
 function choose(i,btn){if(answered)return;answered=true;const q=questions[qi],buttons=[...document.querySelectorAll('.answer')];buttons.forEach((b,j)=>{b.disabled=true;if(j===q[3])b.classList.add('correct');});const correct=q[2][q[3]];if(i===q[3]){earned+=10;document.getElementById('feedback').innerHTML='✅ <b>Correct!</b> '+q[4];}else{btn.classList.add('wrong');document.getElementById('feedback').innerHTML='❌ <b>Not quite.</b> Correct answer: <b>'+correct+'</b>. '+q[4];}const next=document.getElementById('nextBtn');next.disabled=false;next.focus({preventScroll:true});}
 const nextButton = document.getElementById('nextBtn');
 nextButton.type = 'button';
