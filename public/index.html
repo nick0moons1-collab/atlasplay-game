@@ -97,6 +97,10 @@ button.primary{background:linear-gradient(110deg,#3ed5ce,#8c8cff);color:#071522;
 .mode-notice{margin:14px 0 0;color:#9eb2c9;font-size:12px}
 .mode-select-panel.has-selection .mode-notice{color:#7ce6ce}
 @media(max-width:720px){.mode-select-grid{grid-template-columns:1fr}.mode-option{min-height:0;display:grid;grid-template-columns:40px 1fr;column-gap:12px;align-items:center;padding:13px}.mode-icon{grid-row:span 3;font-size:27px}.mode-title{font-size:16px}.mode-desc{font-size:11px}.mode-tag{margin-top:2px}.mode-select-heading{display:block}.mode-selected-pill{display:inline-block;margin-top:12px}}
+
+#mapPanel[hidden]{display:none!important}
+#mapPanel{animation:mapReveal .35s ease both}
+@keyframes mapReveal{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 </style>
 </head>
 <body>
@@ -114,7 +118,7 @@ button.primary{background:linear-gradient(110deg,#3ed5ce,#8c8cff);color:#071522;
  <p class="mode-notice" id="modeNotice" aria-live="polite">Select a game mode to unlock the country map.</p>
 </section>
 
-<section class="panel" id="mapPanel"><div class="maptop"><div><b>Where shall we go?</b><br><span>First choose your game mode above, then select a glowing country.</span></div><span id="destinationCount">🌐 10 places to discover</span></div><div class="mapintro"><strong>STEP 2 · PICK YOUR DESTINATION</strong><span id="destinationHint">10 glowing regions · tap any highlighted country</span></div><div id="countryChoices" class="country-choices" aria-label="Available countries"></div><div id="map" role="application" aria-label="Interactive world map"></div><div class="legend"><span><i class="dot"></i> Ready to explore</span><span>🟢 Completed country</span><span>Tap a highlighted country to play</span></div></section>
+<section class="panel" id="mapPanel" hidden aria-hidden="true"><div class="maptop"><div><b>Where shall we go?</b><br><span>First choose your game mode above, then select a glowing country.</span></div><span id="destinationCount">🌐 10 places to discover</span></div><div class="mapintro"><strong>STEP 2 · PICK YOUR DESTINATION</strong><span id="destinationHint">10 glowing regions · tap any highlighted country</span></div><div id="countryChoices" class="country-choices" aria-label="Available countries"></div><div id="map" role="application" aria-label="Interactive world map"></div><div class="legend"><span><i class="dot"></i> Ready to explore</span><span>🟢 Completed country</span><span>Tap a highlighted country to play</span></div></section>
 <section class="country-card" id="quiz">
  <div class="country-head"><div class="flag" id="flag"></div><div><h2 id="countryName"></h2><p id="countrySub">4 questions</p></div></div>
  <div class="progressline"><span>YOUR JOURNEY</span><span id="progressText">QUESTION 1 / 4</span></div><div class="progress"><div id="progressBar"></div></div>
@@ -339,6 +343,11 @@ document.querySelectorAll('.mode-option').forEach(button=>{
   document.getElementById('modeSelectedPill').textContent='Selected: '+names[selectedMode];
   document.getElementById('modeNotice').textContent='✓ '+names[selectedMode]+' selected. Now choose a highlighted country on the map.';
   document.querySelector('.mode-select-panel').classList.add('has-selection');
+  const mapPanel=document.getElementById('mapPanel');
+  mapPanel.hidden=false;mapPanel.setAttribute('aria-hidden','false');
+  document.getElementById('destinationHint').textContent='Mode selected: '+names[selectedMode]+'. Choose one of the 10 highlighted countries.';
+  document.getElementById('mapPanel').scrollIntoView({behavior:'smooth',block:'start'});
+  requestAnimationFrame(()=>{if(typeof map!=='undefined')map.invalidateSize();});
  });
 });
 function startCountry(name){
