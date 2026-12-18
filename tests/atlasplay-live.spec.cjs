@@ -98,6 +98,9 @@ async function partyRound(page,round,firstEnter,secondEnter){
  const reveal=await page.locator('#partyFeedback').innerText();
  if(!reveal.includes('4')||!reveal.includes('42'))throw new Error('Both guesses not revealed');
  if(!reveal.includes('TOTAL SCORE'))throw new Error('Running score missing');
+ const scoreValues=await page.evaluate(()=>[...partyScores]);
+ const scoreLine=await page.locator('#partyFeedback .party-scoreline').first().innerText();
+ if(!scoreLine.includes(scoreValues[0]+' points')||!scoreLine.includes(scoreValues[1]+' points'))throw new Error('Displayed running score does not match stored score: '+scoreLine+' / '+scoreValues.join('-'));
  await assertPartyContrast(page);
  if(round<4){
   const next=page.locator('#nextPartyBtn');
