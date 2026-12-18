@@ -11,11 +11,13 @@ async function openPage(browser, mobile=false, routes=null){
  if(routes) await routes(context);
  const page=await context.newPage();
  const errors=[];
+ const consoleErrors=[];
  page.on('pageerror',e=>errors.push(String(e)));
+ page.on('console',m=>{if(m.type()==='error')consoleErrors.push(m.text());});
  // Browser console network errors from deliberately blocked resources are expected in fallback tests; pageerror captures uncaught JS failures.
  await page.goto(BASE,{waitUntil:'domcontentloaded',timeout:60000});
  await page.waitForTimeout(2500);
- return {context,page,errors};
+ return {context,page,errors,consoleErrors};
 }
 async function waitMap(page){
  await page.waitForFunction(()=>window.atlasLeafletMap && document.querySelectorAll('#map .leaflet-interactive').length>0,{timeout:30000});
@@ -118,6 +120,7 @@ async function partyRound(page,round,firstEnter,secondEnter){
     if(await page.locator('.stats').count())throw new Error('Stats cards still present');
     await chooseMode(page,'knowledge');
     await waitMap(page);
+    const firstDestinations=await page.evaluate(()=>[...chosen]);
     if(await page.locator('#countryChoices .country-choice:visible').count())throw new Error('Country button strip visible while map works');
     await page.screenshot({path:path.join(OUT,'desktop-clean-map.png'),fullPage:true});
     await clickCountryMap(page,'Belgium');
@@ -126,7 +129,10 @@ async function partyRound(page,round,firstEnter,secondEnter){
     await page.locator('#backBtn').click();
     await page.waitForTimeout(500);
     if(await page.locator('#quiz').evaluate(e=>e.classList.contains('show')))throw new Error('Map did not return after result');
-    log('Desktop Knowledge Quiz Belgium complete',errors.length?'FAIL':'PASS',errors.join(' | '));
+    const refreshed=await page.evaluate(()=>[...chosen]);
+    if(refreshed.length!==10||refreshed.some(n=>firstDestinations.includes(n)))throw new Error('Fresh map did not rotate to ten different countries: '+refreshed.join(', '));
+    if(errors.some(e=>/t\\.addLayer|Could not initialise map/i.test(e)))throw new Error('Map initialisation runtime error: '+errors.join(' | '));
+    log('Desktop Knowledge Quiz Belgium complete and map refresh',errors.length?'FAIL':'PASS',errors.join(' | '));
    }catch(e){log('Desktop Knowledge Quiz Belgium complete','FAIL',String(e));await page.screenshot({path:path.join(OUT,'desktop-knowledge-failure.png'),fullPage:true}).catch(()=>{});}
    await context.close();
   }
@@ -138,6 +144,9 @@ async function partyRound(page,round,firstEnter,secondEnter){
     await page.locator('#partySetup').waitFor({state:'visible'});
     await page.locator('#player1Name').fill('Alex');await page.locator('#player2Name').fill('Sam');
     await page.locator('#startPartyBtn').click();await page.locator('#partyArea').waitFor({state:'visible'});
+    await page.locator('#submitGuessBtn').click();
+    if(!(await page.locator('#partyFeedback').innerText()).includes('Enter a number first'))throw new Error('Empty guess was not rejected');
+    if(await page.evaluate(()=>partyPlayerIndex)!==0)throw new Error('Empty guess advanced the player turn');
     for(let r=1;r<=4;r++)await partyRound(page,r,r===1,r===1?true:r===2?false:true);
     await page.screenshot({path:path.join(OUT,'desktop-party-final.png'),fullPage:true});
     await page.locator('#nextPartyBtn').click();
@@ -153,6 +162,11 @@ async function partyRound(page,round,firstEnter,secondEnter){
     const secondScores=await page.evaluate(()=>[...partyScores]);
     if(secondScores[0]!==0||secondScores[1]!==0)throw new Error('Second match did not reset to 0-0: '+secondScores.join('-'));
     await enterGuess(page,10,true);await enterGuess(page,20,false);
+    const secondRoundScores=await page.evaluate(()=>[...partyScores]);
+    await page.locator('#nextPartyBtn').click();
+    if(!(await page.locator('#partyRound').innerText()).includes('2'))throw new Error('Next round failed in second country match');
+    const retainedScores=await page.evaluate(()=>[...partyScores]);
+    if(retainedScores[0]!==secondRoundScores[0]||retainedScores[1]!==secondRoundScores[1])throw new Error('Scores did not carry into second match round 2');
     await page.screenshot({path:path.join(OUT,'desktop-party-new-country-round1.png'),fullPage:true});
     log('Desktop Party Mode Canada and rematch',errors.length?'FAIL':'PASS',errors.join(' | '));
    }catch(e){log('Desktop Party Mode Canada and rematch','FAIL',String(e));await page.screenshot({path:path.join(OUT,'desktop-party-failure.png'),fullPage:true}).catch(()=>{});}
@@ -169,6 +183,7 @@ async function partyRound(page,round,firstEnter,secondEnter){
     if(overflow)throw new Error('Horizontal overflow on mobile');
     await page.screenshot({path:path.join(OUT,'mobile-party-question.png'),fullPage:true});
     await enterGuess(page,4,true);await enterGuess(page,42,false);
+    await assertPartyContrast(page);
     await page.screenshot({path:path.join(OUT,'mobile-party-reveal.png'),fullPage:true});
     log('Mobile Party setup, question and reveal',errors.length?'FAIL':'PASS',errors.join(' | '));
    }catch(e){log('Mobile Party setup, question and reveal','FAIL',String(e));await page.screenshot({path:path.join(OUT,'mobile-failure.png'),fullPage:true}).catch(()=>{});}
@@ -187,6 +202,7 @@ async function partyRound(page,round,firstEnter,secondEnter){
     await buttons.first().click();
     await page.locator('#questionArea').waitFor({state:'visible'});
     if(await page.locator('#answers .answer').count()!==4)throw new Error('Fallback button did not open a real four-option quiz');
+    if(errors.length)throw new Error('JavaScript errors during fallback: '+errors.join(' | '));
     log('Map failure fallback opens quiz','PASS','fallback buttons open a four-option quiz; blocked GeoJSON request expected');
    }catch(e){log('Map failure fallback opens quiz','FAIL',String(e));await page.screenshot({path:path.join(OUT,'fallback-failure.png'),fullPage:true}).catch(()=>{});}
    await context.close();
