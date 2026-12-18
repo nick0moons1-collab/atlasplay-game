@@ -242,6 +242,62 @@ footer{color:#85939d}
 #countryChoices{display:flex!important;min-height:54px;align-items:center}
 #countryChoices:empty::before{content:"Loading country choices…";color:#60748b;font-size:13px}
 #map{min-height:420px}
+
+/* Party Mode contrast fix only — preserve the dark challenge card. */
+#partyArea,
+#partyArea p,
+#partyArea label,
+#partyArea #partyUnit,
+#partyArea #partyTurn,
+#partyArea #partyRound,
+#partyArea #partyQuestion,
+#partyArea #partyFeedback,
+#partyArea .qmeta,
+#partyArea .note,
+#partyArea small,
+#partyArea .helper,
+#partyArea .help-text{
+  color:#f8fbff !important;
+}
+#partyArea #partyTurn{color:#9ff5ed !important}
+#partyArea #partyQuestion{color:#ffffff !important}
+#partyArea #partyUnit,
+#partyArea #partyFeedback,
+#partyArea label,
+#partyArea .qmeta,
+#partyArea .note,
+#partyArea small,
+#partyArea .helper,
+#partyArea .help-text{color:#e4edf7 !important}
+#partyArea #partyGuess{
+  color:#17283b !important;
+  -webkit-text-fill-color:#17283b !important;
+  background:#ffffff !important;
+  border:2px solid #cbd8e6 !important;
+  caret-color:#17283b;
+}
+#partyArea #partyGuess::placeholder{
+  color:#526579 !important;
+  opacity:1 !important;
+  -webkit-text-fill-color:#526579 !important;
+}
+#partyArea input[type="number"]{color-scheme:light}
+#partyArea .party-reveal,
+#partyArea .party-reveal *{
+  color:inherit;
+}
+#partyArea .party-reveal .reveal-title{color:#40566d !important}
+#partyArea .party-reveal .correct-answer{color:#087e68 !important}
+#partyArea .party-player-card{color:#14243a !important}
+#partyArea .party-player-card .player-distance,
+#partyArea .party-explanation{color:#354b61 !important}
+#partyArea .party-verdict{color:#ffffff !important}
+@media(max-width:600px){
+ #partyArea{padding:18px 15px}
+ #partyArea label{line-height:1.5}
+ #partyArea #partyGuess{font-size:20px;min-height:50px;width:100%;box-sizing:border-box}
+}
+
 </style>
 </head>
 <body>
