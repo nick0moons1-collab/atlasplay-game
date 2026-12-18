@@ -1,6 +1,6 @@
 # AtlasPlay Solo Round v1 — controlled content experiment
 
-Status: content prototype only; not wired into the production game.
+Status: integrated into the experimental branch as a playable-code prototype; browser acceptance tests and preview deployment are still pending. Not wired into production.
 Base production commit: 070f4acca5d62963f75f95f5fcd75182cc30a8f6
 Branch: experiment/solo-round-v1
 Scope: one existing country (Belgium), four questions, four distinct cognitive tasks. No production files or game rules changed.
@@ -20,7 +20,7 @@ Options (exactly four):
 - Germany
 - Luxembourg
 Explanation: The Netherlands shares Belgium's northern border.
-Visual: create a simple original schematic map from public boundary data; label Belgium and its four neighbours. Do not use a screenshot or asset from another game.
+Visual: original inline SVG schematic map embedded in the experimental HTML; no competitor asset used. Do not use a screenshot or asset from another game.
 Source: https://www.studyinflanders.be/belgium-flanders-brussels
 
 ### 2 — Photo clue
@@ -32,8 +32,7 @@ Options (exactly four):
 - Grand Place
 - Mont des Arts
 Explanation: The Atomium was built for the 1958 World's Fair in Brussels.
-Image candidate: https://commons.wikimedia.org/wiki/File:The_Atomium,_Brussels.jpg
-License: CC0 1.0 Public Domain Dedication (verify the file page again before bundling); credit/source page retained in the game's image credits even though CC0 does not require attribution.
+Image candidate: Wikimedia Commons Special:FilePath URL for The Atomium, Brussels. License status has NOT yet been independently verified from the individual file page. Do not release this asset until license and attribution are checked or a verified alternative is bundled.
 Fallback: if the image request fails, replace this with a text-only Belgium landmark question; never render an empty image card.
 
 ### 3 — Culture / language
@@ -75,8 +74,8 @@ The pilot keeps exactly four options per multiple-choice question. It adds no ne
 - [ ] All four questions have exactly four plausible options and one unambiguous correct answer.
 - [ ] Correct-answer index remains correct after option shuffling.
 - [ ] Map clue is legible at 390px width and has a text equivalent.
-- [ ] Photo asset loads from a locally bundled, licensed copy; attribution/rights metadata is stored alongside it.
-- [ ] Simulated image failure swaps in a valid text question, preserving four questions.
+- [ ] Photo license is verified from the individual Commons file page and the asset is bundled locally with required attribution; current remote URL is provisional.
+- [ ] Simulated image failure and delayed image response swap in a valid text question, preserving four questions.
 - [ ] Answer feedback gives the correct answer and a one-line explanation; Next is manual.
 - [ ] Keyboard selection and Enter behaviour remain intact.
 - [ ] A player can finish, see score, return to the map and start another country.
@@ -85,3 +84,29 @@ The pilot keeps exactly four options per multiple-choice question. It adds no ne
 ## Decision rule
 
 Do not replace the current Solo round until the pilot has passed the acceptance checks and has been played by at least five people who have not seen the design. Compare completion, voluntary second-country starts, time to first answer, quit point, and the question remembered afterwards. Treat small-sample results as directional, not proof.
+
+
+## Progression implementation added (experimental branch only)
+
+- Browser-local saved country records use localStorage key `atlasplay.progress.v1`.
+- Completed countries render teal; mastered countries render gold; unplayed countries remain neutral.
+- Mastery threshold currently uses best score >= 30/40.
+- Personal best and play count are retained per country.
+- Result screen shows current score, inferred correct count, personal best, country status and a discovery fact.
+- Returning to the map rotates the ten-country selection and keeps progress records.
+- Mobile map height and Leaflet zoom controls have touch-friendly CSS sizing.
+
+## Important limitations / test gates
+
+- Browser-local progress is device/browser-specific; it is not synchronised across devices or browsers.
+- Discovery facts currently have authored entries for only a few countries; the generic fallback must not be mistaken for a researched country-specific fact.
+- The Belgium photograph currently loads remotely and has not been license-verified or bundled.
+- A seven-second image timeout now invokes the text fallback, but this has not yet been exercised in a browser.
+- No desktop browser playthrough, automated workflow run, or isolated Cloudflare preview has been verified.
+- Party Mode code is intended to remain unchanged, but regression testing is still required.
+
+## Latest implementation
+
+Latest commit: `2b36f7e8bb9b1a023b5a6e1203f78dbc3ce155ee`
+
+Changes include an image-load timeout fallback and validation of saved progress data before use.
