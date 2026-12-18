@@ -127,18 +127,16 @@ async function partyRound(page,round,firstEnter,secondEnter){
     await page.locator('#nextPartyBtn').click();
     await page.waitForTimeout(500);
     if(!(await page.locator('#map').isVisible()))throw new Error('Play another country did not return to map');
-    const before=new Set(await page.locator('#countryChoices .country-choice').allTextContents());
-    const nextCountry=[...before].map(x=>x.replace(/^\S+\s*/, '').trim()).find(x=>x&&x!=='Canada');
+    const nextCountry=await page.evaluate(()=>[...chosen].find(n=>n!=='Canada'));
     if(!nextCountry)throw new Error('No different country available');
     await clickCountryMap(page,nextCountry);
     await page.locator('#partySetup').waitFor({state:'visible'});
     await page.locator('#startPartyBtn').click();
     await page.locator('#partyArea').waitFor({state:'visible'});
     if(!(await page.locator('#partyRound').innerText()).includes('1'))throw new Error('Second match did not start at round 1');
-    await enterGuess(page,10,true);await enterGuess(page,20,false);
-    const reveal=await page.locator('#partyFeedback').innerText();
     const secondScores=await page.evaluate(()=>[...partyScores]);
     if(secondScores[0]!==0||secondScores[1]!==0)throw new Error('Second match did not reset to 0-0: '+secondScores.join('-'));
+    await enterGuess(page,10,true);await enterGuess(page,20,false);
     await page.screenshot({path:path.join(OUT,'desktop-party-new-country-round1.png'),fullPage:true});
     log('Desktop Party Mode Canada and rematch',errors.length?'FAIL':'PASS',errors.join(' | '));
    }catch(e){log('Desktop Party Mode Canada and rematch','FAIL',String(e));await page.screenshot({path:path.join(OUT,'desktop-party-failure.png'),fullPage:true}).catch(()=>{});}
