@@ -1,7 +1,7 @@
 const { chromium, devices } = require('playwright');
 const fs = require('fs');
 const path = require('path');
-const BASE = 'https://atlasplay-game.nick0moons1.workers.dev/';
+const BASE = process.env.PLAYWRIGHT_BASE_URL || 'https://atlasplay-game.nick0moons1.workers.dev/';
 const OUT = 'test-results';
 fs.mkdirSync(OUT, {recursive:true});
 const report = [];
