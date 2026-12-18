@@ -504,7 +504,7 @@ Object.assign(countries, {
 "Vietnam":{flag:"\ud83c\uddfb\ud83c\uddf3",capital:"Hanoi",qs:[["Geography", "Which river delta is located in northern Vietnam?", ["Mekong Delta", "Red River Delta", "Irrawaddy Delta", "Chao Phraya Delta"], 1, "The Red River Delta surrounds Hanoi in northern Vietnam."], ["History", "Which city was formerly known as Saigon?", ["Hanoi", "Ho Chi Minh City", "Hue", "Da Nang"], 1, "Saigon was renamed Ho Chi Minh City in 1976."], ["Culture", "What is the name of Vietnam's traditional long tunic dress?", ["Hanbok", "Áo dài", "Kimono", "Sari"], 1, "The áo dài is a long, elegant Vietnamese garment."], ["Food", "Pho is a Vietnamese dish best known as what?", ["Noodle soup", "Steamed rice cake", "Grilled pancake", "Fermented fish salad"], 0, "Phở is a noodle soup often served with herbs and meat."]]}
 });
 
-const chosen=new Set(), played=new Set(), retired=new Set();
+const chosen=new Set(), played=new Set(), retired=new Set(), visitedThisSession=new Set();
 let current=null,questions=[],qi=0,earned=0,answered=false,geoLayer,selectedMode=null;
 function shuffled(items){
  const copy=[...items];
@@ -512,13 +512,20 @@ function shuffled(items){
  return copy;
 }
 function makeDestinations(){
- const anchors=['Belgium','Japan','Canada','Egypt'];
+ const all=Object.keys(countries);
  const previous=new Set(chosen);
- const pool=shuffled(Object.keys(countries).filter(name=>!anchors.includes(name)));
- const rotating=pool.slice(0,6);
- if(rotating.every(name=>previous.has(name))&&pool.length>6)rotating[5]=pool[6];
+ let next;
+ if(previous.size===0){
+  const anchors=['Belgium','Japan','Canada','Egypt'];
+  next=[...anchors,...shuffled(all.filter(name=>!anchors.includes(name))).slice(0,6)];
+ }else{
+  const eligible=shuffled(all.filter(name=>!previous.has(name)));
+  const unseen=eligible.filter(name=>!visitedThisSession.has(name));
+  const seen=eligible.filter(name=>visitedThisSession.has(name));
+  next=[...unseen,...seen].slice(0,10);
+ }
  chosen.clear();
- [...anchors,...rotating].forEach(name=>chosen.add(name));
+ next.forEach(name=>chosen.add(name));
 }
 makeDestinations();
 function atlasCountryName(feature){
@@ -744,12 +751,13 @@ function finish(){
  document.getElementById('questionArea').hidden=true;
  document.getElementById('result').hidden=false;
  renderCountryChoiceButtons();
- document.getElementById('resultText').textContent=`You earned ${earned} points in ${current}. Return to a fresh map to play again.`;
+ document.getElementById('resultText').textContent=`You earned ${earned} points in ${current}. Choose from ten different countries on the next map.`;
  if(geoLayer)geoLayer.setStyle(styleFeature);
 }
 function startFreshMap(){
  for(const id of ['partyArea','partySetup','questionArea','result','modePicker','mixArea'])document.getElementById(id).hidden=true;
  document.getElementById('quiz').classList.remove('show');
+ if(current)visitedThisSession.add(current);
  played.clear();retired.clear();current=null;questions=[];qi=0;earned=0;answered=false;
  partyScores=[0,0];partyGuesses=[];partyRoundIndex=0;partyPlayerIndex=0;partyQuestions=[];
  makeDestinations();refreshCountryChoices();
