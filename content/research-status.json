@@ -11,9 +11,13 @@
     "unreviewedFirstPassDrafts": 738
   },
   "counts": {
-    "countriesWithAtLeastOneReviewedQuestion": 34,
-    "questionsIndividuallyReviewed": 42,
-    "questionsNeededToReachTarget": 2298
+    "countriesInScope": 195,
+    "countriesWithAtLeastOneWorkbookBenchmarkQuestion": 34,
+    "workbookBenchmarkQuestions": 42,
+    "questionsApprovedAfterLivePlaytest": 0,
+    "candidatePilotBankQuestions": 96,
+    "targetQuestions": 2340,
+    "remainingToTargetAfterApproval": 2340
   },
   "countries": [
     {
@@ -1191,6 +1195,7 @@
     "Workbook rows marked Dataset draft · editor review needed are research leads, not approved quiz content.",
     "A question is approved only after individual answer verification, four plausible choices, exactly one defensible answer, explanatory feedback, a direct English source, and duplicate-fact review.",
     "All 195 countries remain in scope throughout the project; work may be delivered in batches but the scope must never shrink.",
-    "Do not count draft rows toward approved coverage."
+    "Do not count draft rows toward approved coverage.",
+    "The workbook's 42 'Written · source reviewed' entries are a quality benchmark, not automatically accepted production approvals. In-game inclusion and browser playtesting are separate gates."
   ]
 }
