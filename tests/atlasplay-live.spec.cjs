@@ -70,13 +70,35 @@ function contrastRatio(a,b){
 }
 async function assertPartyContrast(page){
  const v=await page.evaluate(()=>{
+  const style=id=>getComputedStyle(document.getElementById(id)).color;
   const score=document.querySelector('#partyFeedback .party-scoreline');
   const reveal=document.querySelector('#partyFeedback .party-reveal');
-  const question=document.querySelector('#partyQuestion');
-  return {scoreColor:score&&getComputedStyle(score).color,revealBg:reveal&&getComputedStyle(reveal).backgroundColor,questionColor:getComputedStyle(question).color};
+  const input=document.getElementById('partyGuess');
+  const label=document.querySelector('#partyArea label');
+  return {
+   scoreColor:score&&getComputedStyle(score).color,
+   revealBg:reveal&&getComputedStyle(reveal).backgroundColor,
+   questionColor:style('partyQuestion'),
+   unitColor:style('partyUnit'),
+   turnColor:style('partyTurn'),
+   labelColor:label&&getComputedStyle(label).color,
+   inputColor:getComputedStyle(input).color,
+   inputBg:getComputedStyle(input).backgroundColor,
+   placeholderColor:getComputedStyle(input,'::placeholder').color
+  };
  });
- if(!v.scoreColor||contrastRatio(v.scoreColor,v.revealBg)<4.5)throw new Error('Party score contrast below 4.5:1: '+JSON.stringify(v));
- if(contrastRatio(v.questionColor,'rgb(16, 45, 69)')<4.5)throw new Error('Party question contrast below 4.5:1: '+JSON.stringify(v));
+ const checks=[
+  ['score',v.scoreColor,v.revealBg],
+  ['question',v.questionColor,'rgb(16, 45, 69)'],
+  ['unit',v.unitColor,'rgb(16, 45, 69)'],
+  ['turn',v.turnColor,'rgb(16, 45, 69)'],
+  ['label',v.labelColor,'rgb(16, 45, 69)'],
+  ['typed input',v.inputColor,v.inputBg],
+  ['placeholder',v.placeholderColor,v.inputBg]
+ ];
+ for(const [name,fg,bg] of checks){
+  if(!fg||!bg||contrastRatio(fg,bg)<4.5)throw new Error('Party '+name+' contrast below 4.5:1: '+JSON.stringify(v));
+ }
 }
 async function enterGuess(page,value,viaEnter){
  const input=page.locator('#partyGuess');
